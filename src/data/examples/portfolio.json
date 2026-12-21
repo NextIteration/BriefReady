@@ -1,0 +1,172 @@
+{
+  "label": "Photography portfolio (English)",
+  "projectType": "website",
+  "request": "Build a modern website for my photography business quickly. It should look premium and show my work.",
+  "result": {
+    "items": [
+      {
+        "id": "REQ-1",
+        "title": "Website for the photography business",
+        "category": "deliverable",
+        "status": "confirmed",
+        "importance": "critical",
+        "value": "A website for the photography business",
+        "quote": "Build a modern website for my photography business",
+        "scope": "in_scope"
+      },
+      {
+        "id": "REQ-2",
+        "title": "Show the photographer's work",
+        "category": "feature",
+        "status": "confirmed",
+        "importance": "important",
+        "value": "Work shown on the website",
+        "quote": "show my work",
+        "scope": "in_scope"
+      },
+      {
+        "id": "REQ-3",
+        "title": "Premium look",
+        "category": "design",
+        "status": "unclear",
+        "importance": "important",
+        "value": null,
+        "quote": "look premium",
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-4",
+        "title": "Quick delivery",
+        "category": "deadline",
+        "status": "unclear",
+        "importance": "critical",
+        "value": null,
+        "quote": "quickly",
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-5",
+        "title": "Exact delivery date",
+        "category": "deadline",
+        "status": "missing",
+        "importance": "critical",
+        "value": null,
+        "quote": null,
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-6",
+        "title": "Budget",
+        "category": "budget",
+        "status": "missing",
+        "importance": "critical",
+        "value": null,
+        "quote": null,
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-7",
+        "title": "Contact or booking form",
+        "category": "feature",
+        "status": "missing",
+        "importance": "important",
+        "value": null,
+        "quote": null,
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-8",
+        "title": "Photos and text for the site",
+        "category": "content",
+        "status": "missing",
+        "importance": "important",
+        "value": null,
+        "quote": null,
+        "scope": "unknown"
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q-1",
+        "itemId": "REQ-5",
+        "text": "By which date do you need the website to be ready?",
+        "why": "A fixed date decides the plan and the price.",
+        "options": [
+          "A specific date",
+          "Before a launch or event",
+          "Within a few weeks"
+        ]
+      },
+      {
+        "id": "Q-2",
+        "itemId": "REQ-6",
+        "text": "What budget do you have in mind for the website?",
+        "why": "The budget decides how many features we can build.",
+        "options": [
+          "A fixed amount",
+          "A range",
+          "Not decided yet"
+        ]
+      },
+      {
+        "id": "Q-3",
+        "itemId": "REQ-4",
+        "text": "When you say \"quickly\", how soon do you mean?",
+        "why": "\"Quickly\" can mean days or months.",
+        "options": [
+          "Within 1 week",
+          "Within 2-3 weeks",
+          "Within 1 month"
+        ]
+      },
+      {
+        "id": "Q-4",
+        "itemId": "REQ-3",
+        "text": "What does \"premium\" look like to you?",
+        "why": "\"Premium\" is a feeling, so we need an example to aim for.",
+        "options": [
+          "Like a website you already like",
+          "Dark and minimal",
+          "Bright and editorial"
+        ]
+      },
+      {
+        "id": "Q-5",
+        "itemId": "REQ-7",
+        "text": "Should visitors be able to contact or book you from the website?",
+        "why": "A booking form needs extra work and a place to send the messages.",
+        "options": [
+          "Contact details only",
+          "A contact form",
+          "A booking calendar"
+        ]
+      },
+      {
+        "id": "Q-6",
+        "itemId": "REQ-8",
+        "text": "Who will provide the photos and the text?",
+        "why": "The website cannot be finished without the final photos.",
+        "options": [
+          "You will send them",
+          "We choose from your gallery",
+          "You need help writing the text"
+        ]
+      }
+    ],
+    "vagueTerms": [
+      {
+        "term": "modern",
+        "quote": "modern"
+      },
+      {
+        "term": "quickly",
+        "quote": "quickly"
+      },
+      {
+        "term": "premium",
+        "quote": "look premium"
+      }
+    ],
+    "blockedGuesses": 0
+  }
+}

@@ -1,6 +1,7 @@
 import { AlertCircle, ArrowRight, Loader2, ShieldCheck, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { RecentProjects } from '@/components/RecentProjects'
 import { Card, CardContent } from '@/components/ui/card'
 import {
   Select,
@@ -217,6 +218,7 @@ export function InputScreen() {
           </div>
         </CardContent>
       </Card>
+      <RecentProjects />
     </div>
   )
 }

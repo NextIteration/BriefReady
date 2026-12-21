@@ -25,7 +25,7 @@ This document summarizes the current state of the **BriefReady** repository afte
 ### Pending (Backend, Logic & Persistence)
 - Live `POST /api/analyze` Gemini integration (Member 1).
 - Readiness scoring algorithm and clarification question generation (Member 2).
-- Canonical shared `types.ts`, `sample.json`, Dexie persistence, and PRD export/download logic (Member 3).
+- ~~Canonical shared `types.ts`, `sample.json`, Dexie persistence, and PRD export/download logic (Member 3).~~ Done on `m3-brief`: see section 7.
 - Live Vercel deployment verification with server-side `GEMINI_API_KEY` and cross-device browser testing.
 
 ---
@@ -79,14 +79,14 @@ src/
 |---|---|---|
 | **Member 1 (Sreenandana)** | AI analysis & structured output | Build `POST /api/analyze` using server-side `GEMINI_API_KEY`; return validated JSON matching the shared contract; replace `runSimulatedAnalysis` in `useBriefStore.ts`. |
 | **Member 2 (Shivesh)** | Readiness & clarification | Implement readiness calculation and question generation; wire real logic/props into `ReadinessBadge.tsx` and `QuestionsPanel.tsx`. |
-| **Member 3 (Prardhana)** | Data model, PRD, scope & storage | Share canonical `types.ts` and `sample.json` to replace `src/types/brief.ts` and `src/data/mockSamples.ts`; implement Dexie persistence and PRD download in `BriefPanel.tsx` / `ChecklistPanel.tsx`. |
+| **Member 3 (Prardhana)** | Data model, PRD, scope & storage | Done: `types.ts`, examples, adapters, brief/PRD builders, Dexie storage, panels and tests (section 7). Next: help with end-to-end testing once `/api/analyze` is connected. |
 | **Member 4 (Arun)** | Frontend, security, deployment & quality | Support integration PRs, configure `GEMINI_API_KEY` in Vercel server-side env vars, and run desktop/mobile incognito QA on the live deployment. |
 
 ---
 
 ## 5. Shared Data Contracts, Git Workflow & Security
 
-- **Data Contract**: Until Member 3's `types.ts` is merged, UI components consume `src/types/brief.ts` (`ProjectReview`, `RequirementItem`, `ClarificationQuestion`, `DeliverableItem`). Do not change `types.ts` or `useBriefStore.ts` interfaces without notifying the team.
+- **Data Contract**: `src/lib/types.ts` (Member 3) is the shared contract for the AI output, readiness and questions. Arun's screens still consume `src/types/brief.ts` (`ProjectReview`, `RequirementItem`, `ClarificationQuestion`, `DeliverableItem`). Do not change `types.ts` or `useBriefStore.ts` interfaces without notifying the team.
 - **Git Workflow**:
   - Do **not** commit directly to `main`. Develop on feature branches (e.g., `m1-api`, `m2-readiness`, `m3-data`, `m4-ui`) and open PRs into `main`.
   - *Note*: Current Round 2 UI changes are in the local working tree and need to be committed to `m4-ui` before opening a PR.
@@ -102,9 +102,34 @@ src/
 - **`npm run lint`**: 0 errors in all `BriefReady` app/integration files. 3 pre-existing `react-refresh/only-export-components` errors remain in generated shadcn/ui files (`src/components/ui/badge.tsx`, `button.tsx`, `tabs.tsx`).
 - **Known Limitations**:
   - Analysis is simulated (`mockSamples.ts`); custom requests are segmented structurally rather than AI-extracted.
-  - `Download PRD` in `BriefPanel.tsx` is intentionally disabled until Member 3's PRD generator is connected.
-  - No local persistence across browser reloads yet (pending Member 3's Dexie integration).
+  - `Download PRD (.md)` in `BriefPanel.tsx` now works (Member 3).
+  - Reviews and checklist ticks are now saved in the browser with Dexie (Member 3). Request edits made before the first analysis are not saved.
 - **Pending Testing**:
   - Live browser & responsive mobile/desktop UI verification.
   - End-to-end integration tests with `/api/analyze`, Dexie storage, and PRD export.
   - Unit tests (Vitest) for `src/lib/mask.ts` and `useBriefStore.ts`.
+
+---
+
+## 7. Member 3 (Prardhana): what is done and how to use it
+
+All Member 3 work is in new files, plus one line each in `src/main.tsx` and `src/components/InputScreen.tsx`.
+
+### Done
+- **`src/lib/types.ts`**: the shared contract (`Item`, `Question`, `VagueTerm`, `AnalysisResult`, `Project`, and the unions `Status`, `Importance`, `Category`, `Scope`, `ProjectType`). Shivesh's readiness and question code compile against it.
+- **Examples**: `src/data/examples/bakery.json` (Manglish), `portfolio.json` (English), `gymapp.json` (Hinglish) and `src/data/examples.ts` (`EXAMPLES`). Each file is `{ label, projectType, request, result }`. Every quote is word for word from its request.
+- **`src/lib/brief.ts`**: `buildBrief`, `briefToText`, `briefToMarkdown` (the PRD), `buildChecklist`, `checklistToText`. Only confirmed items show a value; everything else shows "To be confirmed".
+- **`src/lib/share.ts`**: `copyText(text)` and `downloadFile(filename, text)`.
+- **Panels**: `BriefPanel` (Copy brief, Download PRD) and `ChecklistPanel` (tick boxes, Copy checklist) keep their old props, so `ReviewScreen.tsx` is unchanged.
+- **Saving**: `src/lib/storage.ts` (Dexie database `briefready`) and `src/lib/persist.ts` (auto-save and restore). `src/components/RecentProjects.tsx` is shown on the input screen.
+- **Tests**: `npm test` (Vitest) checks the examples, the brief rules and the adapters.
+
+### How to use the adapters (`src/lib/adapters.ts`)
+- `reviewToProject(review)` turns Arun's `ProjectReview` into the shared `Project` (high/medium/low become critical/important/optional). A missing item never gets a value or a quote.
+- `analysisToReview(request, projectType, result)` turns the real `/api/analyze` result (`AnalysisResult`) into a `ProjectReview`, so Member 1's output can be shown in the existing screens. To connect it, replace `runSimulatedAnalysis(...)` in `useBriefStore.ts` with a call to the API followed by `analysisToReview(...)`.
+
+### How to use storage
+- `saveProject(review, checklistDone)`, `loadProject(id)`, `recentProjects(limit)`, `deleteProject(id)`, `keepDataSafe()` in `src/lib/storage.ts`.
+- Saving is automatic: `persist.ts` watches `useBriefStore` and saves 300 ms after `review` changes. On start it restores the newest review; the input screen then shows "Return to last review".
+- Checklist ticks live in a small store (`useChecklistTicks` in `persist.ts`) and are saved with the review.
+- Do not rename fields in `src/lib/types.ts` or `src/types/brief.ts` without telling the group.

@@ -1,0 +1,168 @@
+{
+  "label": "Gym attendance app (Hinglish)",
+  "projectType": "mobile_app",
+  "request": "bhai ek app chahiye mere gym ke liye, members ka attendance track ho, simple design, jaldi chahiye",
+  "result": {
+    "items": [
+      {
+        "id": "REQ-1",
+        "title": "App for the gym",
+        "category": "deliverable",
+        "status": "confirmed",
+        "importance": "critical",
+        "value": "An app for the gym",
+        "quote": "ek app chahiye mere gym ke liye",
+        "scope": "in_scope"
+      },
+      {
+        "id": "REQ-2",
+        "title": "Track member attendance",
+        "category": "feature",
+        "status": "confirmed",
+        "importance": "important",
+        "value": "Attendance of members is tracked",
+        "quote": "members ka attendance track ho",
+        "scope": "in_scope"
+      },
+      {
+        "id": "REQ-3",
+        "title": "Simple design",
+        "category": "design",
+        "status": "unclear",
+        "importance": "important",
+        "value": null,
+        "quote": "simple design",
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-4",
+        "title": "Fast delivery",
+        "category": "deadline",
+        "status": "unclear",
+        "importance": "critical",
+        "value": null,
+        "quote": "jaldi chahiye",
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-5",
+        "title": "Exact delivery date",
+        "category": "deadline",
+        "status": "missing",
+        "importance": "critical",
+        "value": null,
+        "quote": null,
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-6",
+        "title": "Budget",
+        "category": "budget",
+        "status": "missing",
+        "importance": "critical",
+        "value": null,
+        "quote": null,
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-7",
+        "title": "Android, iPhone or both",
+        "category": "deliverable",
+        "status": "missing",
+        "importance": "important",
+        "value": null,
+        "quote": null,
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-8",
+        "title": "Who uses the app",
+        "category": "feature",
+        "status": "missing",
+        "importance": "important",
+        "value": null,
+        "quote": null,
+        "scope": "unknown"
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q-1",
+        "itemId": "REQ-5",
+        "text": "Aapko app kis date tak ready chahiye?",
+        "why": "A fixed date decides the plan and the price.",
+        "options": [
+          "A specific date",
+          "Before a gym event or offer",
+          "Within a few weeks"
+        ]
+      },
+      {
+        "id": "Q-2",
+        "itemId": "REQ-6",
+        "text": "App ke liye aapka budget kitna hai?",
+        "why": "The budget decides how many features we can build.",
+        "options": [
+          "A fixed amount",
+          "A range",
+          "Not decided yet"
+        ]
+      },
+      {
+        "id": "Q-3",
+        "itemId": "REQ-4",
+        "text": "\"Jaldi\" ka matlab kitne din hai?",
+        "why": "\"Jaldi\" can mean days or months.",
+        "options": [
+          "Within 1 week",
+          "Within 2-3 weeks",
+          "Within 1 month"
+        ]
+      },
+      {
+        "id": "Q-4",
+        "itemId": "REQ-3",
+        "text": "\"Simple design\" ka kya matlab hai?",
+        "why": "\"Simple\" can mean few screens, a plain look, or both.",
+        "options": [
+          "Very few screens",
+          "Clean look with normal screens",
+          "Minimal colours and text"
+        ]
+      },
+      {
+        "id": "Q-5",
+        "itemId": "REQ-7",
+        "text": "App Android ke liye chahiye, iPhone ke liye, ya dono?",
+        "why": "Building for both platforms costs much more.",
+        "options": [
+          "Android only",
+          "iPhone only",
+          "Both"
+        ]
+      },
+      {
+        "id": "Q-6",
+        "itemId": "REQ-8",
+        "text": "App kaun use karega: members, staff, ya dono?",
+        "why": "Who logs in decides what the app must do.",
+        "options": [
+          "Staff mark attendance",
+          "Members check in themselves",
+          "Both staff and members"
+        ]
+      }
+    ],
+    "vagueTerms": [
+      {
+        "term": "simple",
+        "quote": "simple design"
+      },
+      {
+        "term": "jaldi",
+        "quote": "jaldi chahiye"
+      }
+    ],
+    "blockedGuesses": 0
+  }
+}
