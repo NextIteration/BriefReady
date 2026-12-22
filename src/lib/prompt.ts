@@ -1,4 +1,4 @@
-import type { ProjectType } from "./analysisSchema";
+import type { ProjectType } from "./analysisSchema.js";
 
 export const SYSTEM_PROMPT = `You convert unstructured client requests into concise, evidence-backed project brief JSON.
 

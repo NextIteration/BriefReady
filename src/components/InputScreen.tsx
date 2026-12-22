@@ -1,6 +1,8 @@
 import { AlertCircle, ArrowRight, Loader2, ShieldCheck, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { BackupControls } from '@/components/BackupControls'
+import { RecentProjects } from '@/components/RecentProjects'
 import { Card, CardContent } from '@/components/ui/card'
 import {
   Select,
@@ -46,7 +48,12 @@ export function InputScreen() {
   const handleAnalyse = async () => {
     const ok = await analyzeRequest(draftRequest, draftProjectType)
     if (ok) {
-      toast.success('Simulated analysis complete. Review the extracted brief below.')
+      const saved = useBriefStore.getState().review?.isSimulated
+      toast.success(
+        saved
+          ? 'Showing a saved example (the live AI was not reachable). Review it below.'
+          : 'Analysis complete. Review the extracted brief below.'
+      )
     }
   }
 
@@ -217,6 +224,8 @@ export function InputScreen() {
           </div>
         </CardContent>
       </Card>
+      <RecentProjects />
+      <BackupControls />
     </div>
   )
 }

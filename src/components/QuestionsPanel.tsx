@@ -26,22 +26,47 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { CopyIcon } from "lucide-react";
 
+export type TypedAnswer = { question: string; answer: string };
+
 type Props = {
   items: readonly Item[];
   questions: readonly Question[];
+  /**
+   * Integration (optional): when given, the panel shows a "Save & Review" button.
+   * Answers go to this function; it returns a message to show.
+   * Questions that are follow-ups (new gaps after earlier answers) get a badge.
+   */
+  onSaveAnswers?: (
+    answers: TypedAnswer[],
+  ) => Promise<{ ok: boolean; message: string }>;
+  followUpIds?: readonly string[];
 };
 
 function QuestionCard({
   entry,
+  isFollowUp,
+  canSave,
+  onAnswer,
 }: {
   entry: RankedQuestion;
+  isFollowUp: boolean;
+  canSave: boolean;
+  onAnswer: (answer: string | null) => void;
 }) {
   const { question, item, options } = entry;
 
   const [choice, setChoice] = useState("");
+  const [otherText, setOtherText] = useState("");
   const groupId = useId();
 
   const choices = [...options, "Other"];
+  const otherIndex = String(choices.length - 1);
+
+  function report(nextChoice: string, nextOther: string) {
+    if (nextChoice === "") return onAnswer(null);
+    if (nextChoice === otherIndex) return onAnswer(nextOther.trim());
+    return onAnswer(choices[Number(nextChoice)]);
+  }
 
   return (
     <Card>
@@ -66,6 +91,12 @@ function QuestionCard({
             {item.category}
           </Badge>
 
+          {isFollowUp && (
+            <Badge variant="secondary">
+              Follow-up
+            </Badge>
+          )}
+
         </div>
 
         <CardTitle>
@@ -87,7 +118,10 @@ function QuestionCard({
 
         <RadioGroup
           value={choice}
-          onValueChange={setChoice}
+          onValueChange={(value) => {
+            setChoice(value);
+            report(value, otherText);
+          }}
           aria-label={question.text}
         >
           {choices.map((option, index) => {
@@ -115,10 +149,23 @@ function QuestionCard({
           })}
         </RadioGroup>
 
+        {choice === otherIndex && (
+          <Textarea
+            value={otherText}
+            onChange={(event) => {
+              setOtherText(event.target.value);
+              report(choice, event.target.value);
+            }}
+            placeholder="Type the client's own answer"
+            aria-label={`Other answer for: ${question.text}`}
+          />
+        )}
+
         {choice !== "" && (
           <p className="text-xs text-muted-foreground">
-            Draft selection only — this does not
-            confirm the requirement.
+            {canSave
+              ? "Press Save & Review to add this answer. Nothing is confirmed until the review is updated."
+              : "Draft selection only — this does not confirm the requirement."}
           </p>
         )}
 
@@ -130,8 +177,46 @@ function QuestionCard({
 export function QuestionsPanel({
   items,
   questions,
+  onSaveAnswers,
+  followUpIds = [],
 }: Props) {
   const pending = getPendingQuestions(items, questions);
+
+  // What the user has picked or typed so far, by question id.
+  const [typed, setTyped] = useState<Record<string, TypedAnswer>>({});
+  const [saving, setSaving] = useState(false);
+  const [saveResult, setSaveResult] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
+
+  const touched = Object.values(typed);
+
+  function setAnswer(
+    entry: RankedQuestion,
+    answer: string | null,
+  ) {
+    setTyped((previous) => {
+      const next = { ...previous };
+      if (answer === null) delete next[entry.question.id];
+      else
+        next[entry.question.id] = {
+          question: entry.question.text,
+          answer,
+        };
+      return next;
+    });
+    setSaveResult(null);
+  }
+
+  async function save() {
+    if (!onSaveAnswers) return;
+    setSaving(true);
+    const result = await onSaveAnswers(touched);
+    setSaving(false);
+    setSaveResult(result);
+    if (result.ok) setTyped({});
+  }
 
   const message = buildClientMessage(pending);
 
@@ -218,8 +303,38 @@ export function QuestionsPanel({
               entry.options,
             ])}
             entry={entry}
+            isFollowUp={followUpIds.includes(entry.question.id)}
+            canSave={Boolean(onSaveAnswers)}
+            onAnswer={(answer) => setAnswer(entry, answer)}
           />
         ))
+      )}
+
+      {onSaveAnswers && pending.length > 0 && (
+        <div className="space-y-2">
+          <Button
+            type="button"
+            onClick={() => void save()}
+            disabled={saving || touched.length === 0}
+          >
+            {saving
+              ? "Updating review…"
+              : `Save & Review (${touched.length} answer${touched.length === 1 ? "" : "s"})`}
+          </Button>
+
+          {saveResult && (
+            <p
+              role={saveResult.ok ? "status" : "alert"}
+              className={
+                saveResult.ok
+                  ? "text-sm text-green-700 dark:text-green-400"
+                  : "text-sm text-destructive"
+              }
+            >
+              {saveResult.message}
+            </p>
+          )}
+        </div>
       )}
 
       {status === "copied" && (
