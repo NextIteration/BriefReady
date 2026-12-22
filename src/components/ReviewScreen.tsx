@@ -17,8 +17,11 @@ import { toast } from 'sonner'
 import { RequestHighlight } from '@/components/RequestHighlight'
 import { BriefPanel } from '@/components/integrations/BriefPanel'
 import { ChecklistPanel } from '@/components/integrations/ChecklistPanel'
-import { QuestionsPanel } from '@/components/integrations/QuestionsPanel'
-import { ReadinessBadge } from '@/components/integrations/ReadinessBadge'
+import { ProofPackPanel } from '@/components/integrations/ProofPackPanel'
+import { ReviewNotes } from '@/components/integrations/ReviewNotes'
+import { QuestionsPanel } from '@/components/QuestionsPanel'
+import { ReadinessBadge } from '@/components/ReadinessBadge'
+import { reviewToProject } from '@/lib/adapters'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -95,7 +98,7 @@ export function ReviewScreen() {
     setHasUnsavedChanges,
     analyzeRequest,
     saveRequirementsEdits,
-    updateQuestionAnswers,
+    saveAnswersAndReview,
   } = useBriefStore()
 
   const [requestDraft, setRequestDraft] = useState('')
@@ -127,6 +130,9 @@ export function ReviewScreen() {
     )
   }
 
+  // Integration: Member 2's panels use the shared shape (Item/Question).
+  const project = reviewToProject(review)
+
   const selectedRequirement =
     review.requirements.find((r) => r.id === selectedRequirementId) ?? null
 
@@ -143,7 +149,7 @@ export function ReviewScreen() {
   const handleSaveAndReanalyse = async () => {
     const ok = await analyzeRequest(requestDraft, review.projectType)
     if (ok) {
-      toast.success('Request updated and re-analysed (simulated).')
+      toast.success('Request updated and re-analysed.')
     } else {
       toast.error('Re-analysis did not complete. Previous review preserved.')
     }
@@ -656,14 +662,18 @@ export function ReviewScreen() {
 
         {/* Right column: Member 2 & Member 3 Integration Modules */}
         <div className="space-y-6 lg:col-span-5">
-          <ReadinessBadge requirements={review.requirements} />
+          <ReadinessBadge items={project.items} />
+          <ReviewNotes review={review} />
           <QuestionsPanel
             key={review.id}
-            questions={review.questions}
-            onSaveAnswers={updateQuestionAnswers}
+            items={project.items}
+            questions={project.questions}
+            followUpIds={review.questions.filter((q) => q.isFollowUp).map((q) => q.id)}
+            onSaveAnswers={saveAnswersAndReview}
           />
           <BriefPanel review={review} />
           <ChecklistPanel deliverables={review.deliverables} />
+          <ProofPackPanel review={review} />
         </div>
       </div>
 

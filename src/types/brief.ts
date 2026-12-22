@@ -37,6 +37,31 @@ export interface ClarificationQuestion {
   priority: RequirementImportance
   relatedRequirementId?: string
   answer: string
+  /** Integration: why the question matters (from the AI). */
+  why?: string
+  /** Integration: up to 3 "possible meanings, not facts" offered as choices. */
+  options?: string[]
+  /** Integration: true when this question appeared only after the client's answers. */
+  isFollowUp?: boolean
+}
+
+/** Integration: a word the client used that can mean several things. */
+export interface VagueTermNote {
+  term: string
+  quote: string
+}
+
+/** Integration: something that changed after the client's answers were added. */
+export interface ChangeNote {
+  kind: 'conflict' | 'kept_edit'
+  title: string
+  message: string
+}
+
+/** Integration: one question the client has answered. */
+export interface ClientAnswer {
+  question: string
+  answer: string
 }
 
 export interface DeliverableItem {
@@ -67,6 +92,10 @@ export interface ProjectReview {
   requirements: RequirementItem[]
   questions: ClarificationQuestion[]
   deliverables: DeliverableItem[]
+  /** Integration (optional, so older saved projects still open). */
+  vagueTerms?: VagueTermNote[]
+  clientAnswers?: ClientAnswer[]
+  changeNotes?: ChangeNote[]
 }
 
 export type AppScreen = 'input' | 'review'
