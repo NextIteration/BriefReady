@@ -1,5 +1,11 @@
 import { create } from 'zustand'
-import { runSimulatedAnalysis } from '@/data/mockSamples'
+import {
+  baseRequestOf,
+  buildCombinedRequest,
+  mergeAfterAnswers,
+  validateAnswers,
+} from '@/lib/answers'
+import { AnalysisFailure, runAnalysis } from '@/lib/runAnalysis'
 import {
   MAX_REQUEST_LENGTH,
   type AppScreen,
@@ -41,6 +47,10 @@ interface BriefState {
   analyzeRequest: (requestText: string, projectType: ProjectType) => Promise<boolean>
   saveRequirementsEdits: (updatedRequirements: RequirementItem[]) => void
   updateQuestionAnswers: (answersById: Record<string, string>) => void
+  /** Save & Review: one AI call for the whole batch of answers, all-or-nothing. */
+  saveAnswersAndReview: (
+    typed: { question: string; answer: string }[]
+  ) => Promise<{ ok: boolean; message: string }>
   resetToNewProject: () => void
 }
 
@@ -128,7 +138,7 @@ export const useBriefStore = create<BriefState>((set, get) => ({
     })
 
     try {
-      const result = await runSimulatedAnalysis(trimmed, projectType)
+      const result = await runAnalysis(trimmed, projectType)
       set({
         review: result,
         activeScreen: 'review',
@@ -139,13 +149,15 @@ export const useBriefStore = create<BriefState>((set, get) => ({
         hasUnsavedChanges: false,
       })
       return true
-    } catch {
+    } catch (error) {
+      const failure = error instanceof AnalysisFailure ? error : null
       set({
         isAnalyzing: false,
         analysisError: {
-          type: 'analysis',
-          message:
-            'Analysis failed. Your input and any previous review have been preserved.',
+          type: failure?.kind === 'network' ? 'network' : 'analysis',
+          message: failure
+            ? `${failure.message} Your input and any previous review have been preserved.`
+            : 'Analysis failed. Your input and any previous review have been preserved.',
         },
       })
       return false
@@ -178,6 +190,57 @@ export const useBriefStore = create<BriefState>((set, get) => ({
         },
       }
     }),
+
+  saveAnswersAndReview: async (typed) => {
+    const { review, isAnalyzing, isOffline } = get()
+    if (!review) return { ok: false, message: 'There is no review to update.' }
+    if (isAnalyzing) return { ok: false, message: 'An analysis is already running.' }
+
+    const base = baseRequestOf(review.originalRequest)
+    const earlier = review.clientAnswers ?? []
+
+    const check = validateAnswers(typed, base, earlier)
+    if (!check.ok) return { ok: false, message: check.message }
+
+    if (isOffline) {
+      return {
+        ok: false,
+        message: 'You appear to be offline. Nothing was changed. Reconnect and press Save & Review again.',
+      }
+    }
+
+    const answers = [...earlier, ...typed.map((t) => ({ question: t.question, answer: t.answer }))]
+    set({ isAnalyzing: true, analysisError: null })
+
+    try {
+      const fresh = await runAnalysis(
+        buildCombinedRequest(base, answers),
+        review.projectType
+      )
+      const merged = mergeAfterAnswers(review, fresh, answers)
+      set({
+        review: merged,
+        isAnalyzing: false,
+        selectedRequirementId: null,
+        isEditingRequirements: false,
+        hasUnsavedChanges: false,
+      })
+      return {
+        ok: true,
+        message: 'Answers added and the review was updated in one AI call.',
+      }
+    } catch (error) {
+      set({ isAnalyzing: false })
+      const text =
+        error instanceof AnalysisFailure
+          ? error.message
+          : 'The review could not be updated.'
+      return {
+        ok: false,
+        message: `${text} Nothing was changed; your answers are still in the form.`,
+      }
+    }
+  },
 
   resetToNewProject: () =>
     set({
