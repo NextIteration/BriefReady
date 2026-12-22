@@ -6,7 +6,7 @@ import {
   type Question,
   type RawAnalysis,
   type VagueTerm,
-} from "./analysisSchema";
+} from "./analysisSchema.js";
 
 export class VerificationError extends Error {
   constructor(message: string) {

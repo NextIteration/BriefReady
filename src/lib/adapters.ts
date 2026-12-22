@@ -105,8 +105,10 @@ export function reviewToProject(review: ProjectReview): Project {
       id: q.id,
       itemId,
       text: q.question,
-      why: itemTitle ? `Needed to confirm: ${itemTitle}.` : "Needed to confirm the scope.",
-      options: [],
+      why:
+        q.why ??
+        (itemTitle ? `Needed to confirm: ${itemTitle}.` : "Needed to confirm the scope."),
+      options: q.options ?? [],
     };
   });
 
@@ -120,7 +122,7 @@ export function reviewToProject(review: ProjectReview): Project {
     checklistDone: [],
     items,
     questions,
-    vagueTerms: [],
+    vagueTerms: review.vagueTerms ?? [],
     blockedGuesses: 0,
   };
 }
@@ -164,6 +166,8 @@ export function analysisToReview(
     priority: IMPORTANCE_TO_REVIEW[importanceById.get(q.itemId) ?? "important"],
     relatedRequirementId: q.itemId,
     answer: "",
+    why: q.why,
+    options: q.options,
   }));
 
   const deliverables: DeliverableItem[] = result.items
@@ -192,5 +196,6 @@ export function analysisToReview(
     requirements,
     questions,
     deliverables,
+    vagueTerms: result.vagueTerms.map((v) => ({ term: v.term, quote: v.quote })),
   };
 }

@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Check, Copy, FileDown } from 'lucide-react'
+import { Check, Copy, FileDown, Printer } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { reviewToProject } from '@/lib/adapters'
 import { briefToMarkdown, briefToText, buildBrief, fileSlug, TBC } from '@/lib/brief'
+import { printAsPdf } from '@/lib/exportDocs'
 import { copyText, downloadFile } from '@/lib/share'
 import type { ProjectReview } from '@/types/brief'
 
@@ -70,6 +71,20 @@ export function BriefPanel({ review }: BriefPanelProps) {
             >
               <FileDown className="size-3.5" />
               Download PRD (.md)
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if (!printAsPdf(`Project brief: ${brief.title}`, briefToMarkdown(brief))) {
+                  toast.error('Could not open the print dialog.')
+                }
+              }}
+              className="border-border bg-surface-input"
+            >
+              <Printer className="size-3.5" />
+              Save as PDF
             </Button>
           </div>
         </div>

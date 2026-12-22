@@ -5,9 +5,9 @@ import {
   DEFAULT_GEMINI_MODEL,
   GEMINI_RESPONSE_JSON_SCHEMA,
   RawAnalysisSchema,
-} from "../src/lib/analysisSchema";
-import { buildAnalysisUserPrompt, SYSTEM_PROMPT } from "../src/lib/prompt";
-import { VerificationError, verifyAnalysisResponse } from "../src/lib/verify";
+} from "../src/lib/analysisSchema.js";
+import { buildAnalysisUserPrompt, SYSTEM_PROMPT } from "../src/lib/prompt.js";
+import { VerificationError, verifyAnalysisResponse } from "../src/lib/verify.js";
 
 const GEMINI_TIMEOUT_MS = 25_000;
 
