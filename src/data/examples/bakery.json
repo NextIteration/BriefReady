@@ -1,0 +1,157 @@
+{
+  "label": "Bakery website (Manglish)",
+  "projectType": "website",
+  "request": "bro ente bakery-kku oru website venam, menu kanikkanam, simple aayirikkanam, fast aayi theerkkanam",
+  "result": {
+    "items": [
+      {
+        "id": "REQ-1",
+        "title": "Website for the bakery",
+        "category": "deliverable",
+        "status": "confirmed",
+        "importance": "critical",
+        "value": "A website for the bakery",
+        "quote": "oru website venam",
+        "scope": "in_scope"
+      },
+      {
+        "id": "REQ-2",
+        "title": "Show the menu",
+        "category": "feature",
+        "status": "confirmed",
+        "importance": "important",
+        "value": "Menu displayed on the website",
+        "quote": "menu kanikkanam",
+        "scope": "in_scope"
+      },
+      {
+        "id": "REQ-3",
+        "title": "Simple design",
+        "category": "design",
+        "status": "unclear",
+        "importance": "important",
+        "value": null,
+        "quote": "simple aayirikkanam",
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-4",
+        "title": "Fast delivery",
+        "category": "deadline",
+        "status": "unclear",
+        "importance": "critical",
+        "value": null,
+        "quote": "fast aayi theerkkanam",
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-5",
+        "title": "Exact delivery date",
+        "category": "deadline",
+        "status": "missing",
+        "importance": "critical",
+        "value": null,
+        "quote": null,
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-6",
+        "title": "Budget",
+        "category": "budget",
+        "status": "missing",
+        "importance": "critical",
+        "value": null,
+        "quote": null,
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-7",
+        "title": "Online ordering",
+        "category": "feature",
+        "status": "missing",
+        "importance": "important",
+        "value": null,
+        "quote": null,
+        "scope": "unknown"
+      },
+      {
+        "id": "REQ-8",
+        "title": "Logo and photos",
+        "category": "content",
+        "status": "missing",
+        "importance": "optional",
+        "value": null,
+        "quote": null,
+        "scope": "unknown"
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q-1",
+        "itemId": "REQ-5",
+        "text": "By which date do you need the website to be ready?",
+        "why": "A fixed date decides the plan and the price.",
+        "options": [
+          "A specific date",
+          "Before a festival or event",
+          "Within a few weeks"
+        ]
+      },
+      {
+        "id": "Q-2",
+        "itemId": "REQ-6",
+        "text": "What budget do you have in mind for the website?",
+        "why": "The budget decides how many features we can build.",
+        "options": [
+          "A fixed amount",
+          "A range",
+          "Not decided yet"
+        ]
+      },
+      {
+        "id": "Q-3",
+        "itemId": "REQ-4",
+        "text": "When you say \"fast\", how soon do you mean?",
+        "why": "\"Fast\" can mean days or months.",
+        "options": [
+          "Within 1 week",
+          "Within 2-3 weeks",
+          "Within 1 month"
+        ]
+      },
+      {
+        "id": "Q-4",
+        "itemId": "REQ-3",
+        "text": "What does \"simple\" mean for the design?",
+        "why": "\"Simple\" can mean few pages, a plain look, or both.",
+        "options": [
+          "One page only",
+          "A few pages with a clean look",
+          "Minimal colours and text"
+        ]
+      },
+      {
+        "id": "Q-5",
+        "itemId": "REQ-7",
+        "text": "Should customers be able to place orders on the website?",
+        "why": "Online ordering is much more work than showing a menu.",
+        "options": [
+          "Only show the menu",
+          "Orders through WhatsApp",
+          "Full online ordering and payment"
+        ]
+      }
+    ],
+    "vagueTerms": [
+      {
+        "term": "simple",
+        "quote": "simple aayirikkanam"
+      },
+      {
+        "term": "fast",
+        "quote": "fast aayi theerkkanam"
+      }
+    ],
+    "blockedGuesses": 1
+  }
+}
