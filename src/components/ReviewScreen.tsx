@@ -19,12 +19,17 @@ import { BriefPanel } from '@/components/integrations/BriefPanel'
 import { ChecklistPanel } from '@/components/integrations/ChecklistPanel'
 import { ProofPackPanel } from '@/components/integrations/ProofPackPanel'
 import { ReviewNotes } from '@/components/integrations/ReviewNotes'
+import { ReviewSection } from '@/components/ReviewSection'
 import { QuestionsPanel } from '@/components/QuestionsPanel'
 import { ReadinessBadge } from '@/components/ReadinessBadge'
 import { reviewToProject } from '@/lib/adapters'
+import { buildBrief, makeChecklistRows } from '@/lib/brief'
+import { useChecklistTicks } from '@/lib/persist'
+import { getPendingQuestions } from '@/lib/questions'
+import { getReadiness } from '@/lib/readiness'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -81,6 +86,24 @@ const STATUS_GROUP_META: Array<{
   },
 ]
 
+const IMPORTANCE_LABELS: Record<RequirementImportance, string> = {
+  high: 'Critical',
+  medium: 'Important',
+  low: 'Optional',
+}
+
+const SECTION_KEYS = ['request', 'requirements', 'readiness', 'questions', 'brief', 'checklist'] as const
+type SectionKey = (typeof SECTION_KEYS)[number]
+
+const DEFAULT_OPEN: Record<SectionKey, boolean> = {
+  request: false,
+  requirements: true,
+  readiness: true,
+  questions: false,
+  brief: false,
+  checklist: false,
+}
+
 export function ReviewScreen() {
   const {
     review,
@@ -103,6 +126,9 @@ export function ReviewScreen() {
 
   const [requestDraft, setRequestDraft] = useState('')
   const [requirementsDraft, setRequirementsDraft] = useState<RequirementItem[]>([])
+  const [openSections, setOpenSections] = useState(DEFAULT_OPEN)
+  const ticksOwner = useChecklistTicks((s) => s.reviewId)
+  const ticksDone = useChecklistTicks((s) => s.done)
   const [deleteTarget, setDeleteTarget] = useState<RequirementItem | null>(null)
 
   if (!review) {
@@ -132,6 +158,39 @@ export function ReviewScreen() {
 
   // Integration: Member 2's panels use the shared shape (Item/Question).
   const project = reviewToProject(review)
+
+  // One-line summaries for the section headers.
+  const readiness = getReadiness(project.items)
+  const pendingCount = getPendingQuestions(project.items, project.questions).length
+  const brief = buildBrief(project)
+  const toConfirmCount =
+    brief.toConfirm.length + brief.keyFacts.filter((fact) => !fact.confirmed).length
+  const tickable = makeChecklistRows(
+    review.deliverables.map((d) => ({
+      id: d.id,
+      title: d.title,
+      confirmed: d.status === 'confirmed',
+    })),
+    ticksOwner === review.id ? ticksDone : []
+  ).filter((row) => row.confirmed)
+  const changeCount = review.changeNotes?.length ?? 0
+  const blockerCount = readiness.blockers.length
+
+  const allOpen = SECTION_KEYS.every((key) => openSections[key])
+  const toggleSection = (key: SectionKey) =>
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }))
+  const toggleAll = () =>
+    setOpenSections(
+      Object.fromEntries(SECTION_KEYS.map((key) => [key, !allOpen])) as Record<SectionKey, boolean>
+    )
+
+  // Picking a requirement opens the request, so its highlighted quote can be seen.
+  const handleSelectRequirement = (req: RequirementItem) => {
+    selectRequirement(req.id)
+    if (req.status !== 'missing' && req.supportingQuote) {
+      setOpenSections((prev) => ({ ...prev, request: true }))
+    }
+  }
 
   const selectedRequirement =
     review.requirements.find((r) => r.id === selectedRequirementId) ?? null
@@ -213,7 +272,7 @@ export function ReviewScreen() {
   const requestEmpty = requestDraft.trim().length === 0
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       {/* Header row */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
@@ -228,21 +287,26 @@ export function ReviewScreen() {
               Analysed {new Date(review.analyzedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </span>
           </div>
-          <h1 className="font-heading text-3xl font-normal tracking-tight text-foreground">
-            Project Review
+          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-foreground">
+            Project review
           </h1>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => setActiveScreen('input')}
-          className="w-fit border-border bg-surface-input"
-        >
-          <ArrowLeft className="size-3.5" />
-          New / Edit Input Screen
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setActiveScreen('input')}
+            className="w-fit border-border bg-surface-input"
+          >
+            <ArrowLeft className="size-3.5" />
+            New / Edit Input Screen
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={toggleAll} className="border-border bg-surface-input">
+            {allOpen ? 'Collapse all' : 'Expand all'}
+          </Button>
+        </div>
       </div>
 
       {/* Simulated mode notice */}
@@ -276,32 +340,14 @@ export function ReviewScreen() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Main left column: Original Request + Requirements */}
-        <div className="space-y-6 lg:col-span-7">
           {/* Original Client Request */}
-          <Card className="border border-border bg-card shadow-none ring-0">
-            <CardHeader className="pb-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle className="font-heading text-xl font-normal text-foreground">
-                  Original Client Request
-                </CardTitle>
-                {!isEditingRequest && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleStartEditRequest}
-                    className="border-border bg-surface-input"
-                  >
-                    <Edit3 className="size-3.5" />
-                    Edit Request
-                  </Button>
-                )}
-              </div>
-            </CardHeader>
-
-            <CardContent className="space-y-3">
+          <ReviewSection
+            title="Original request"
+            summary={`${review.originalRequest.length.toLocaleString()} characters`}
+            open={openSections.request}
+            onToggle={() => toggleSection('request')}
+          >
+            <div className="space-y-3">
               {isEditingRequest ? (
                 <div className="space-y-3">
                   <Textarea
@@ -356,26 +402,38 @@ export function ReviewScreen() {
                 <>
                   <RequestHighlight
                     originalRequest={review.originalRequest}
+                    requirements={review.requirements}
                     selectedRequirement={selectedRequirement}
                     onClearSelection={() => selectRequirement(null)}
                   />
-                  <p className="text-xs text-muted-foreground">
-                    Click any requirement or quotation below to highlight its source phrase above.
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm text-muted-foreground">
+                      Solid line: Confirmed. Dashed line: Unclear. Select a requirement to find its words here.
+                    </p>
+                    <Button type="button" variant="edit" size="sm" onClick={handleStartEditRequest}>
+                      <Edit3 className="size-3.5" />
+                      Edit Request
+                    </Button>
+                  </div>
                 </>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </ReviewSection>
 
           {/* Requirements Review */}
-          <Card className="border border-border bg-card shadow-none ring-0">
-            <CardHeader className="pb-2">
+          <ReviewSection
+            title="Requirements"
+            summary={`${readiness.counts.confirmed} confirmed, ${readiness.counts.unclear} unclear, ${readiness.counts.missing} missing${
+              changeCount > 0 ? ` · ${changeCount} to check` : ''
+            }`}
+            open={openSections.requirements}
+            onToggle={() => toggleSection('requirements')}
+          >
+            <ReviewNotes review={review} show="changes" />
+            <div className="pb-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <CardTitle className="font-heading text-xl font-normal text-foreground">
-                    Requirements Review
-                  </CardTitle>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     {isEditingRequirements
                       ? 'Edit mode active — original client quotes remain locked and unchanged.'
                       : 'Read-only by default. Enable editing to adjust requirement details.'}
@@ -385,10 +443,9 @@ export function ReviewScreen() {
                 {!isEditingRequirements ? (
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="edit"
                     size="sm"
                     onClick={handleEnableRequirementEditing}
-                    className="border-border bg-surface-input"
                   >
                     <Edit3 className="size-3.5" />
                     Enable Editing
@@ -422,9 +479,9 @@ export function ReviewScreen() {
                   You have unsaved requirement changes.
                 </div>
               )}
-            </CardHeader>
+            </div>
 
-            <CardContent className="space-y-6 pt-2">
+            <div className="space-y-6">
               {STATUS_GROUP_META.map((group) => {
                 const items = activeRequirements.filter(
                   (r) => r.status === group.status
@@ -456,7 +513,7 @@ export function ReviewScreen() {
                         No requirements in this category.
                       </p>
                     ) : (
-                      <div className="space-y-2.5">
+                      <div className="space-y-1.5">
                         {items.map((req) => {
                           const isSelected = selectedRequirementId === req.id
                           return (
@@ -464,7 +521,7 @@ export function ReviewScreen() {
                               key={req.id}
                               onClick={() => {
                                 if (!isEditingRequirements) {
-                                  selectRequirement(req.id)
+                                  handleSelectRequirement(req)
                                 }
                               }}
                               onKeyDown={(e) => {
@@ -473,18 +530,18 @@ export function ReviewScreen() {
                                   (e.key === 'Enter' || e.key === ' ')
                                 ) {
                                   e.preventDefault()
-                                  selectRequirement(req.id)
+                                  handleSelectRequirement(req)
                                 }
                               }}
                               role={isEditingRequirements ? undefined : 'button'}
                               tabIndex={isEditingRequirements ? undefined : 0}
                               aria-pressed={isEditingRequirements ? undefined : isSelected}
-                              className={`rounded-lg border bg-surface-input p-3.5 transition-colors ${
+                              className={`rounded-lg border px-3 py-2.5 transition-colors ${
                                 isEditingRequirements
-                                  ? 'border-border'
+                                  ? 'border-border bg-surface-input'
                                   : isSelected
-                                    ? 'cursor-pointer border-primary ring-1 ring-primary/40'
-                                    : 'cursor-pointer border-border hover:border-primary/50'
+                                    ? 'cursor-pointer border-primary bg-primary/5'
+                                    : 'cursor-pointer border-transparent bg-surface-input hover:border-primary/50'
                               }`}
                             >
                               {isEditingRequirements ? (
@@ -517,13 +574,13 @@ export function ReviewScreen() {
 
                                     <Button
                                       type="button"
-                                      variant="ghost"
-                                      size="icon-sm"
+                                      variant="danger"
+                                      size="sm"
                                       onClick={() => setDeleteTarget(req)}
                                       aria-label={`Delete ${req.title}`}
-                                      className="text-destructive hover:bg-status-missing-bg hover:text-destructive"
                                     >
-                                      <Trash2 className="size-4" />
+                                      <Trash2 className="size-3.5" />
+                                      Delete
                                     </Button>
                                   </div>
 
@@ -564,9 +621,9 @@ export function ReviewScreen() {
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="high">High importance</SelectItem>
-                                        <SelectItem value="medium">Medium importance</SelectItem>
-                                        <SelectItem value="low">Low importance</SelectItem>
+                                        <SelectItem value="high">Critical</SelectItem>
+                                        <SelectItem value="medium">Important</SelectItem>
+                                        <SelectItem value="low">Optional</SelectItem>
                                       </SelectContent>
                                     </Select>
                                   </div>
@@ -593,59 +650,28 @@ export function ReviewScreen() {
                                   )}
                                 </div>
                               ) : (
-                                <div className="space-y-2">
-                                  <div className="flex flex-wrap items-start justify-between gap-2">
-                                    <div>
-                                      <h3 className="text-sm font-semibold text-foreground">
-                                        {req.title}
-                                      </h3>
-                                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                                        <Badge
-                                          variant="outline"
-                                          className={`h-5 text-[11px] capitalize ${group.badgeClass}`}
-                                        >
-                                          {req.status}
-                                        </Badge>
-                                        <Badge
-                                          variant="outline"
-                                          className="h-5 border-border bg-background text-[11px] text-muted-foreground"
-                                        >
-                                          {req.category}
-                                        </Badge>
-                                        <Badge
-                                          variant="outline"
-                                          className="h-5 border-border bg-background text-[11px] capitalize text-muted-foreground"
-                                        >
-                                          {req.importance} priority
-                                        </Badge>
-                                        {req.isManuallyEdited && (
-                                          <Badge
-                                            variant="outline"
-                                            className="h-5 border-primary/30 bg-primary/10 text-[11px] text-primary"
-                                          >
-                                            Manually edited
-                                          </Badge>
-                                        )}
-                                      </div>
-                                    </div>
+                                <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2 sm:items-center">
+                                  <div className="min-w-0">
+                                    <h3 className="font-sans text-[15px] font-semibold text-foreground">
+                                      {req.title}
+                                    </h3>
+                                    <p className="text-[13px] text-muted-foreground">
+                                      {IMPORTANCE_LABELS[req.importance]} · {req.category}
+                                      {req.isManuallyEdited && (
+                                        <span className="font-medium text-primary-hover"> · Manually edited</span>
+                                      )}
+                                    </p>
                                   </div>
-
-                                  <p className="text-sm leading-relaxed text-foreground/90">
-                                    {req.value}
-                                  </p>
-
-                                  {req.status !== 'missing' && req.supportingQuote ? (
-                                    <div className="flex items-start gap-1.5 rounded-md border border-border/80 bg-background/60 px-2.5 py-1.5 text-xs text-muted-foreground">
-                                      <Quote className="mt-0.5 size-3 shrink-0 text-primary" />
-                                      <span className="italic">
+                                  <div className="min-w-0 text-sm">
+                                    <p className="text-foreground">{req.value}</p>
+                                    {req.status !== 'missing' && req.supportingQuote ? (
+                                      <p className="text-muted-foreground italic">
                                         &ldquo;{req.supportingQuote}&rdquo;
-                                      </span>
-                                    </div>
-                                  ) : (
-                                    <div className="text-xs text-muted-foreground italic">
-                                      No client evidence — decision needed.
-                                    </div>
-                                  )}
+                                      </p>
+                                    ) : (
+                                      <p className="text-muted-foreground">Not mentioned by the client</p>
+                                    )}
+                                  </div>
                                 </div>
                               )}
                             </div>
@@ -656,26 +682,61 @@ export function ReviewScreen() {
                   </section>
                 )
               })}
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </ReviewSection>
 
-        {/* Right column: Member 2 & Member 3 Integration Modules */}
-        <div className="space-y-6 lg:col-span-5">
-          <ReadinessBadge items={project.items} />
-          <ReviewNotes review={review} />
-          <QuestionsPanel
-            key={review.id}
-            items={project.items}
-            questions={project.questions}
-            followUpIds={review.questions.filter((q) => q.isFollowUp).map((q) => q.id)}
-            onSaveAnswers={saveAnswersAndReview}
-          />
-          <BriefPanel review={review} />
-          <ChecklistPanel deliverables={review.deliverables} />
-          <ProofPackPanel review={review} />
-        </div>
-      </div>
+          <ReviewSection
+            title="Readiness"
+            summary={
+              blockerCount === 0
+                ? 'Ready · no blockers'
+                : `Not ready · ${blockerCount} blocker${blockerCount === 1 ? '' : 's'}`
+            }
+            summaryClassName={blockerCount === 0 ? 'text-status-confirmed-fg' : 'text-status-missing-fg'}
+            open={openSections.readiness}
+            onToggle={() => toggleSection('readiness')}
+          >
+            <ReadinessBadge items={project.items} />
+          </ReviewSection>
+
+          <ReviewSection
+            title="Client questions"
+            summary={`${pendingCount} pending`}
+            open={openSections.questions}
+            onToggle={() => toggleSection('questions')}
+          >
+            <div className="space-y-6">
+              <ReviewNotes review={review} show="questions" />
+              <QuestionsPanel
+                key={review.id}
+                items={project.items}
+                questions={project.questions}
+                followUpIds={review.questions.filter((q) => q.isFollowUp).map((q) => q.id)}
+                onSaveAnswers={saveAnswersAndReview}
+              />
+            </div>
+          </ReviewSection>
+
+          <ReviewSection
+            title="Project brief"
+            summary={toConfirmCount === 0 ? 'All confirmed' : `${toConfirmCount} to be confirmed`}
+            open={openSections.brief}
+            onToggle={() => toggleSection('brief')}
+          >
+            <div className="space-y-6">
+              <BriefPanel review={review} />
+              <ProofPackPanel review={review} />
+            </div>
+          </ReviewSection>
+
+          <ReviewSection
+            title="Deliverables checklist"
+            summary={`${tickable.filter((row) => row.done).length} of ${tickable.length} done`}
+            open={openSections.checklist}
+            onToggle={() => toggleSection('checklist')}
+          >
+            <ChecklistPanel deliverables={review.deliverables} />
+          </ReviewSection>
 
       {/* Delete confirmation dialog */}
       <Dialog

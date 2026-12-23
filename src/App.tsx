@@ -29,7 +29,7 @@ export function App() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-xs">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-4 px-4 sm:px-6">
           <button
             type="button"
             onClick={() => setActiveScreen('input')}
@@ -38,7 +38,7 @@ export function App() {
             <span className="flex size-7 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">
               BR
             </span>
-            <span className="font-heading text-xl font-normal tracking-tight text-foreground">
+            <span className="font-heading text-lg font-bold tracking-tight text-foreground">
               BriefReady
             </span>
           </button>
@@ -47,7 +47,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setActiveScreen('input')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 min-h-11 text-sm font-medium transition-colors ${
                 activeScreen === 'input'
                   ? 'bg-secondary text-foreground'
                   : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
@@ -60,7 +60,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setActiveScreen('review')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 min-h-11 text-sm font-medium transition-colors ${
                 activeScreen === 'review'
                   ? 'bg-secondary text-foreground'
                   : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
@@ -88,7 +88,7 @@ export function App() {
         )}
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
         {activeScreen === 'input' ? <InputScreen /> : <ReviewScreen />}
       </main>
 

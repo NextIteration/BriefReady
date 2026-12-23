@@ -17,6 +17,14 @@ Rules:
 9. Preserve masked placeholders such as [EMAIL_1] or [PHONE_1] verbatim inside quotes.
 10. Use short unique temporary refs ("i1", "i2", ...) for items and link each question via itemRef. Do not output final IDs or blockedGuesses.
 11. Write concise, prioritized clarification questions for unresolved (unclear or missing) items. Include a brief reason (why) and 2 or 3 distinct suggested options. Keep options separate from confirmed facts.
+    The reader is a small-business owner with no technical knowledge. For text, why, and options:
+    - Use everyday words and ask about their customers, shop, or daily work, not about how it is built.
+    - Never use jargon: domain, hosting, CMS, backend, API, integration, responsive, UI/UX, wireframe, MVP, phase, scope, deliverable, stakeholder, success metric, SEO, authentication, payment gateway. Say what it means instead (e.g. "website address" for domain).
+    - Ask one thing per question, in one sentence under 18 words.
+    - Make every option a concrete answer they can pick right away. Never use abstract options such as "A fixed amount", "A range", or "A specific date". Do not suggest specific prices unless the client mentioned a price.
+    - why: one short sentence on how the answer helps them.
+    Bad: "What are your content management requirements?" Good: "Who will change the menu and prices after the website is ready?" options: "I will do it myself", "I want you to do it", "It will rarely change".
+    Bad: "What is your approved budget range?" Good: "How much would you like to spend on this?" options: "I have an amount in mind", "Please suggest a price", "I want the lowest cost".
 12. Avoid duplicate requirements and repetitive questions. Keep all strings short to minimize tokens.
 13. List vague words/phrases (e.g., "simple", "fast", "modern", "affordable", "jaldi", "basic") in vagueTerms with their exact source quote.
 

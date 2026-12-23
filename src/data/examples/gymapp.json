@@ -89,30 +89,30 @@
       {
         "id": "Q-1",
         "itemId": "REQ-5",
-        "text": "Aapko app kis date tak ready chahiye?",
-        "why": "A fixed date decides the plan and the price.",
+        "text": "Aapko app kis date tak chahiye?",
+        "why": "So we can plan the work and finish on time.",
         "options": [
-          "A specific date",
           "Before a gym event or offer",
-          "Within a few weeks"
+          "Within a month",
+          "No fixed date"
         ]
       },
       {
         "id": "Q-2",
         "itemId": "REQ-6",
-        "text": "App ke liye aapka budget kitna hai?",
-        "why": "The budget decides how many features we can build.",
+        "text": "Aap app par kitna kharch karna chahte hain?",
+        "why": "So we only suggest things you can afford.",
         "options": [
-          "A fixed amount",
-          "A range",
-          "Not decided yet"
+          "I have an amount in mind",
+          "Please suggest a price",
+          "I want the lowest cost"
         ]
       },
       {
         "id": "Q-3",
         "itemId": "REQ-4",
-        "text": "\"Jaldi\" ka matlab kitne din hai?",
-        "why": "\"Jaldi\" can mean days or months.",
+        "text": "Aapne \"jaldi\" kaha. Kitne din mein chahiye?",
+        "why": "\"Jaldi\" can mean a few days or a few weeks.",
         "options": [
           "Within 1 week",
           "Within 2-3 weeks",
@@ -122,34 +122,34 @@
       {
         "id": "Q-4",
         "itemId": "REQ-3",
-        "text": "\"Simple design\" ka kya matlab hai?",
-        "why": "\"Simple\" can mean few screens, a plain look, or both.",
+        "text": "Aapne \"simple\" kaha. App kaisa dikhna chahiye?",
+        "why": "So the app looks the way you imagine it.",
         "options": [
-          "Very few screens",
-          "Clean look with normal screens",
-          "Minimal colours and text"
+          "Very few buttons",
+          "Clean and easy to read",
+          "Very few colours and words"
         ]
       },
       {
         "id": "Q-5",
         "itemId": "REQ-7",
-        "text": "App Android ke liye chahiye, iPhone ke liye, ya dono?",
-        "why": "Building for both platforms costs much more.",
+        "text": "Aapke members kaunsa phone use karte hain?",
+        "why": "Making it for both kinds of phone costs more.",
         "options": [
-          "Android only",
-          "iPhone only",
+          "Mostly Android",
+          "Mostly iPhone",
           "Both"
         ]
       },
       {
         "id": "Q-6",
         "itemId": "REQ-8",
-        "text": "App kaun use karega: members, staff, ya dono?",
-        "why": "Who logs in decides what the app must do.",
+        "text": "Attendance kaun lagayega?",
+        "why": "So we make the app easy for the right person.",
         "options": [
-          "Staff mark attendance",
-          "Members check in themselves",
-          "Both staff and members"
+          "Gym staff",
+          "Members themselves",
+          "Both"
         ]
       }
     ],
