@@ -70,7 +70,7 @@ describe("brief (bakery example)", () => {
     const markdown = briefToMarkdown(buildBrief(bakeryProject()));
     expect(markdown).toContain('client said: "menu kanikkanam"');
     expect(markdown).toContain("## Open questions for the client");
-    expect(markdown).toContain("By which date");
+    expect(markdown).toContain("Is there a date you need the website by?");
   });
 });
 

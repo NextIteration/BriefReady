@@ -43,11 +43,11 @@ export function BackupControls() {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
       <span>Your projects live only in this browser.</span>
-      <Button type="button" variant="outline" size="sm" onClick={handleBackup} className="border-border bg-surface-input">
+      <Button type="button" variant="copy" size="sm" onClick={handleBackup}>
         <DatabaseBackup className="size-3.5" />
-        Back up
+        Download backup
       </Button>
       <Button
         type="button"

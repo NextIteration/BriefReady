@@ -46,14 +46,14 @@ export function RecentProjects() {
       <Card className="border border-border bg-card shadow-none ring-0">
         <CardContent className="space-y-3 pt-1">
           <div>
-            <h2 className="font-heading text-lg font-normal text-foreground">Recent projects</h2>
+            <h2 className="font-heading text-lg font-bold text-foreground">Recent projects</h2>
             <p className="text-xs text-muted-foreground">Saved only in this browser.</p>
           </div>
           <ul className="space-y-2">
             {projects.map((project) => (
               <li
                 key={project.id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-input px-3 py-2.5 text-sm"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-input px-3 py-2.5 text-sm"
               >
                 <div className="min-w-0">
                   <div className="truncate font-medium text-foreground">{project.title}</div>
@@ -64,23 +64,22 @@ export function RecentProjects() {
                 <div className="flex shrink-0 items-center gap-1.5">
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="edit"
                     size="sm"
                     onClick={() => openStoredProject(project)}
-                    className="border-border bg-card"
                   >
                     Open
                     <ArrowRight className="size-3.5" />
                   </Button>
                   <Button
                     type="button"
-                    variant="outline"
-                    size="icon-sm"
+                    variant="danger"
+                    size="sm"
                     aria-label={`Delete "${project.title}"`}
                     onClick={() => setDeleteTarget(project)}
-                    className="border-border bg-card"
                   >
                     <Trash2 className="size-3.5" />
+                    Delete
                   </Button>
                 </div>
               </li>

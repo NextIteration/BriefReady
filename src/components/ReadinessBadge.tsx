@@ -5,7 +5,6 @@ import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardHeader,
-  CardTitle,
   CardContent,
 } from "@/components/ui/card";
 
@@ -28,7 +27,11 @@ export function ReadinessBadge({ items }: Props) {
         <div className="flex flex-wrap items-center
                         justify-between gap-2">
 
-          <CardTitle>Project readiness</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            {ready
+              ? "You can agree the scope."
+              : "Settle the critical points before you agree the scope."}
+          </p>
 
           <Badge
             variant={ready ? "outline" : "destructive"}
@@ -53,9 +56,9 @@ export function ReadinessBadge({ items }: Props) {
       <CardContent className="space-y-4">
         <div className="grid grid-cols-3 gap-2 text-center">
 
-          <div className="rounded-lg bg-muted p-3">
+          <div className="rounded-lg bg-status-confirmed-bg p-3">
             <p className="text-2xl font-bold
-                          text-green-700 dark:text-green-400">
+                          text-status-confirmed-fg">
               {counts.confirmed}
             </p>
 
@@ -64,9 +67,9 @@ export function ReadinessBadge({ items }: Props) {
             </p>
           </div>
 
-          <div className="rounded-lg bg-muted p-3">
+          <div className="rounded-lg bg-status-unclear-bg p-3">
             <p className="text-2xl font-bold
-                          text-amber-700 dark:text-amber-400">
+                          text-status-unclear-fg">
               {counts.unclear}
             </p>
 
@@ -75,9 +78,9 @@ export function ReadinessBadge({ items }: Props) {
             </p>
           </div>
 
-          <div className="rounded-lg bg-muted p-3">
+          <div className="rounded-lg bg-status-missing-bg p-3">
             <p className="text-2xl font-bold
-                          text-red-700 dark:text-red-400">
+                          text-status-missing-fg">
               {counts.missing}
             </p>
 
@@ -109,11 +112,6 @@ export function ReadinessBadge({ items }: Props) {
                   </li>
                 ))}
               </ul>
-
-              <p className="text-sm text-muted-foreground">
-                Clarify these requirements before
-                finalising the project scope.
-              </p>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
