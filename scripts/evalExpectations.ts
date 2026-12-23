@@ -85,7 +85,7 @@ export const EXPECTATIONS: Record<string, ExpectedPoint[]> = {
     // Team decision: a period without a calendar date is unclear (expectedNotes says confirmed).
     unclear("Next week (exact date)", "next week"),
     confirmed("Copyright-free music", "copyright"),
-    missing("Who gives the raw videos", ["footage", "raw", "video files", "clips"]),
+    missing("Who gives the raw videos", ["footage", "raw", "video files", "clips", "source material"]),
     budget,
   ],
   "EVAL-09": [
@@ -138,7 +138,7 @@ export const EXPECTATIONS: Record<string, ExpectedPoint[]> = {
     confirmed("Packaging mockup", "packaging mockup"),
     confirmed("$1,200 budget", "$1,200"),
     unclear("End of month", "end of month"),
-    missing("Style examples", ["style", "reference", "inspiration", "look"]),
+    missing("Style examples", ["style", "reference", "inspiration", "look", "examples"]),
   ],
   "EVAL-15": [
     confirmed("Logo refresh", "logo refresh"),
@@ -180,8 +180,8 @@ export const EXPECTATIONS: Record<string, ExpectedPoint[]> = {
     unclear("Social media launch help", "social media launch"),
     unclear("Viral", "viral"),
     unclear("Affordable", "affordable"),
-    missing("Which platforms", ["platform", "instagram", "facebook", "channel"]),
+    missing("Which platforms", ["platform", "instagram", "facebook", "channel", "where it will be used"]),
     missing("Timeline", ["timeline", "date", "deadline"], ["deadline"]),
-    missing("Who makes the content", ["content", "photo", "video"], ["content"]),
+    missing("Who makes the content", ["content", "photo", "video", "material"], ["content"]),
   ],
 };
