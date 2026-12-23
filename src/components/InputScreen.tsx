@@ -1,7 +1,9 @@
-import { AlertCircle, ArrowRight, Loader2, ShieldCheck, Sparkles } from 'lucide-react'
+import { AlertCircle, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { AnalysisProgress } from '@/components/AnalysisProgress'
 import { BackupControls } from '@/components/BackupControls'
+import { BeforeAfterExample } from '@/components/BeforeAfterExample'
 import { RecentProjects } from '@/components/RecentProjects'
 import { Card, CardContent } from '@/components/ui/card'
 import {
@@ -60,30 +62,36 @@ export function InputScreen() {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-            New project brief
-          </h1>
-          {review && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setActiveScreen('review')}
-            >
-              Return to last review
-              <ArrowRight className="size-3.5" />
-            </Button>
-          )}
-        </div>
+        <h1 className="font-heading text-2xl font-extrabold tracking-tight text-balance text-foreground sm:text-3xl">
+          Paste a client's message. See what they really asked for, and what to ask next.
+        </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Paste an unstructured client message in English, Manglish, or Hinglish. BriefReady separates confirmed requirements from unclear statements and missing decisions.
+          Works with English, Manglish and Hinglish.
         </p>
+      </div>
+
+      <BeforeAfterExample />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-heading text-xl font-extrabold tracking-tight text-foreground">
+          New project brief
+        </h2>
+        {review && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setActiveScreen('review')}
+          >
+            Return to last review
+            <ArrowRight className="size-3.5" />
+          </Button>
+        )}
       </div>
 
       <Card className="border border-border bg-card shadow-none ring-0">
         <CardContent className="space-y-5 pt-1">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-4">
             <div className="space-y-1.5 sm:w-64">
               <label
                 htmlFor="project-type-select"
@@ -116,7 +124,7 @@ export function InputScreen() {
               <span className="block text-sm font-semibold text-foreground">
                 Try an example
               </span>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                 {EXAMPLE_PRESETS.map((preset) => (
                   <Button
                     key={preset.id}
@@ -125,9 +133,9 @@ export function InputScreen() {
                     size="sm"
                     disabled={isAnalyzing}
                     onClick={() => handleLoadPreset(preset)}
-                    className="border-border bg-surface-input text-foreground hover:bg-secondary"
+                    className="h-auto min-h-11 justify-start border-border bg-surface-input py-2 whitespace-normal text-foreground hover:bg-secondary sm:justify-center"
                   >
-                    {preset.label}
+                    Try: {preset.label}
                   </Button>
                 ))}
               </div>
@@ -194,6 +202,8 @@ export function InputScreen() {
             </div>
           )}
 
+          <AnalysisProgress active={isAnalyzing} />
+
           <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <ShieldCheck className="size-4 shrink-0 text-status-confirmed-fg" />
@@ -210,10 +220,7 @@ export function InputScreen() {
               className="h-12 bg-primary px-6 text-[15px] font-semibold text-primary-foreground hover:bg-primary-hover"
             >
               {isAnalyzing ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  Analysing request...
-                </>
+                'Analysing request...'
               ) : (
                 <>
                   <Sparkles className="size-4" />
