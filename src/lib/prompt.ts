@@ -10,13 +10,16 @@ Rules:
    - "confirmed": clearly stated fact with an exact source quote and concise English value.
    - "unclear": vague or incomplete statement with an exact source quote and value: null.
      A deadline without a calendar date like "March 15" (e.g. "Friday", "next week", "end of month", "before Demo Day") is unclear. A request for "help" that does not say what to make is unclear.
+     A choice the client has not settled (e.g. "red or maybe black") is unclear.
+     Every quote must be one unbroken piece of the request: never remove, add or reorder words inside it. A quote may include vague words: for "need a nice new flyer", the flyer item quotes "need a nice new flyer", never "need a flyer".
    - "missing": important unresolved decision not stated in the request, with quote: null and value: null.
-     Always add budget and deadline if the request says nothing about them. Then check the list for the projectType and add the points the request does not answer, at most 3, most useful first, with importance "important" or "optional":
+     Always add budget and deadline if the request says nothing about them. Then check the list for the projectType and add the points the request does not answer, at most 2, most useful first, with importance "important" or "optional":
        website: pages or sections; text and photos; preferred look
        mobile_app: Android, iPhone or both; preferred look
        logo_branding: examples they like; file types needed
        other: material the client will give; where the result will be used
-5. Split statements that mix confirmed facts and vague language into separate items. Keep the deliverable itself "confirmed" and give words like "quick" or "minimal" their own "unclear" items.
+5. Split statements that mix confirmed facts and vague language into separate items. Give words like "quick" or "minimal" their own "unclear" items, using one item for words that mean the same (e.g. "neat and tidy").
+   The main thing the client asks for must always be listed as a "confirmed" deliverable, even when vague words describe it (except a bare request for "help").
 6. Never invent deadlines, prices, page counts, features, or responsibilities.
 7. Set scope to "out_of_scope" only when the client explicitly excludes something in the quote. Use "in_scope" for confirmed included items and "unknown" otherwise.
 8. Multilingual rule: input may be English, Malayalam/Manglish, or Hindi/Hinglish (or mixed). Write title, value, text, why, and options in English. Keep every quote verbatim in the original language and spelling. Never translate quotes.
@@ -54,8 +57,7 @@ Examples:
     {ref:"i3",title:"Budget",category:"budget",status:"unclear",importance:"critical",value:null,quote:"budget jaldi bataunga",scope:"unknown"}
     {ref:"i4",title:"Deadline",category:"deadline",status:"missing",importance:"critical",value:null,quote:null,scope:"unknown"}
     {ref:"i5",title:"Pages needed",category:"content",status:"missing",importance:"important",value:null,quote:null,scope:"unknown"}
-    {ref:"i6",title:"Text and photos",category:"content",status:"missing",importance:"important",value:null,quote:null,scope:"unknown"}
-    {ref:"i7",title:"Preferred look",category:"design",status:"missing",importance:"optional",value:null,quote:null,scope:"unknown"}`;
+    {ref:"i6",title:"Text and photos",category:"content",status:"missing",importance:"important",value:null,quote:null,scope:"unknown"}`;
 
 export function buildAnalysisUserPrompt(
   request: string,
