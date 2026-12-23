@@ -45,7 +45,7 @@ npm run build
 npm run dev       # screens work; /api only exists on Vercel, so use "vercel dev" for live AI
 ```
 
-For live AI, deploy to Vercel and add `GEMINI_API_KEY` (Production and Preview). Optional: `GEMINI_MODEL`. See `.env.example`.
+For live AI, deploy to Vercel and add `GEMINI_API_KEY` (Production and Preview). Optional: `GEMINI_MODEL`, and `GEMINI_FALLBACK_MODELS` (comma-separated). If the main model is busy, the server tries `gemini-3.1-flash-lite`, then `gemini-3.6-flash`. Run `npm run check-models` to confirm all of them answer with your key. See `.env.example`.
 
 Without the API (for example plain `npm run dev`, or a busy free-tier AI), the three built-in examples show a clearly labelled **saved example** result. Custom text then shows an error instead of invented results.
 

@@ -3,6 +3,8 @@ import { z } from "zod";
 
 export const MAX_REQUEST_LENGTH = 5000;
 export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+/** Tried in order when the main model is busy or unavailable. Override with GEMINI_FALLBACK_MODELS. */
+export const FALLBACK_GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.6-flash"];
 
 export const PROJECT_TYPES = [
   "website",

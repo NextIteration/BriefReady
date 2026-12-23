@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "eval": "node scripts/eval.ts",
+    "check-models": "node scripts/checkModels.ts",
     "preview": "vite preview"
   },
   "dependencies": {

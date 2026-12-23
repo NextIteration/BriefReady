@@ -3,13 +3,16 @@ import { GoogleGenAI } from "@google/genai";
 import {
   AnalyzeRequestSchema,
   DEFAULT_GEMINI_MODEL,
+  FALLBACK_GEMINI_MODELS,
   GEMINI_RESPONSE_JSON_SCHEMA,
   RawAnalysisSchema,
 } from "../src/lib/analysisSchema.js";
 import { buildAnalysisUserPrompt, SYSTEM_PROMPT } from "../src/lib/prompt.js";
 import { VerificationError, verifyAnalysisResponse } from "../src/lib/verify.js";
 
-const GEMINI_TIMEOUT_MS = 25_000;
+const GEMINI_TIMEOUT_MS = 25_000; // for all attempts together
+const ATTEMPT_TIMEOUT_MS = 15_000; // for one model when another is waiting
+const MIN_ATTEMPT_MS = 3_000; // not worth starting a model with less time left
 
 export interface ApiRequest extends IncomingMessage {
   body?: unknown;
@@ -30,6 +33,8 @@ export interface GenerateAnalysisParams {
 export interface AnalyzeHandlerDeps {
   getApiKey?: () => string | undefined;
   getModel?: () => string | undefined;
+  /** Comma-separated model names to try after the main one. */
+  getFallbackModels?: () => string | undefined;
   generateContent?: (params: GenerateAnalysisParams) => Promise<string | undefined>;
   timeoutMs?: number;
 }
@@ -125,6 +130,12 @@ function mapGeminiError(error: unknown): { status: number; message: string } {
   };
 }
 
+/** Busy, slow, missing or broken on Google's side: another model may still work. */
+function worthTryingAnotherModel(error: unknown): boolean {
+  const status = (error as { status?: number })?.status;
+  return status === 404 || status === 500 || [429, 503, 504].includes(mapGeminiError(error).status);
+}
+
 function defaultGenerateContent(apiKey: string) {
   const ai = new GoogleGenAI({ apiKey });
 
@@ -148,6 +159,8 @@ function defaultGenerateContent(apiKey: string) {
 export function createAnalyzeHandler(deps: AnalyzeHandlerDeps = {}) {
   const getApiKey = deps.getApiKey ?? (() => process.env.GEMINI_API_KEY);
   const getModel = deps.getModel ?? (() => process.env.GEMINI_MODEL);
+  const getFallbackModels =
+    deps.getFallbackModels ?? (() => process.env.GEMINI_FALLBACK_MODELS);
   const timeoutMs = deps.timeoutMs ?? GEMINI_TIMEOUT_MS;
 
   return async function analyzeHandler(
@@ -189,24 +202,55 @@ export function createAnalyzeHandler(deps: AnalyzeHandlerDeps = {}) {
     const { request, projectType } = parsedRequest.data;
     const prompt = buildAnalysisUserPrompt(request, projectType);
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const fallbacks = getFallbackModels()
+      ?.split(",")
+      .map((name) => name.trim())
+      .filter(Boolean);
+    const models = [
+      ...new Set([model, ...(fallbacks?.length ? fallbacks : FALLBACK_GEMINI_MODELS)]),
+    ];
 
+    const generate = deps.generateContent ?? defaultGenerateContent(apiKey);
+    const deadline = Date.now() + timeoutMs;
     let rawText: string | undefined;
-    try {
-      const generate = deps.generateContent ?? defaultGenerateContent(apiKey);
-      rawText = await generate({
-        model,
-        systemInstruction: SYSTEM_PROMPT,
-        prompt,
-        signal: controller.signal,
-      });
-    } catch (error) {
-      const mapped = mapGeminiError(error);
+    let failure: unknown;
+
+    for (const [index, candidate] of models.entries()) {
+      const remaining = deadline - Date.now();
+      if (index > 0 && remaining < Math.min(MIN_ATTEMPT_MS, timeoutMs)) break;
+
+      const isLast = index === models.length - 1;
+      const controller = new AbortController();
+      const timer = setTimeout(
+        () => controller.abort(),
+        isLast ? remaining : Math.min(remaining, ATTEMPT_TIMEOUT_MS),
+      );
+      try {
+        rawText = await generate({
+          model: candidate,
+          systemInstruction: SYSTEM_PROMPT,
+          prompt,
+          signal: controller.signal,
+        });
+        failure = undefined;
+        if (rawText?.trim()) {
+          res.setHeader("X-Gemini-Model", candidate);
+          break;
+        }
+      } catch (error) {
+        failure = error;
+        if (!worthTryingAnotherModel(error)) break;
+        // The model name and status only: never the request, the reply or the key.
+        console.warn(`Gemini model ${candidate} failed (${mapGeminiError(error).status}).`);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    if (failure !== undefined) {
+      const mapped = mapGeminiError(failure);
       sendJson(res, mapped.status, { error: mapped.message });
       return;
-    } finally {
-      clearTimeout(timer);
     }
 
     if (!rawText || !rawText.trim()) {

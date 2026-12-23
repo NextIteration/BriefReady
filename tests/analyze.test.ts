@@ -6,6 +6,7 @@ import {
 } from "../api/analyze";
 import {
   DEFAULT_GEMINI_MODEL,
+  FALLBACK_GEMINI_MODELS,
   MAX_REQUEST_LENGTH,
 } from "../src/lib/analysisSchema";
 
@@ -222,7 +223,49 @@ describe("POST /api/analyze", () => {
     expect(generateContent.mock.calls[0][0].model).toBe("gemini-custom-flash");
   });
 
-  it("maps rate limit errors to 429 without retrying", async () => {
+  it("tries a backup model when the main one is busy", async () => {
+    const generateContent = vi
+      .fn()
+      .mockRejectedValueOnce(Object.assign(new Error("overloaded"), { status: 503 }))
+      .mockResolvedValue(VALID_MOCK_AI_JSON);
+    const handler = createAnalyzeHandler({
+      getApiKey: () => "test-key",
+      getModel: () => undefined,
+      getFallbackModels: () => undefined,
+      generateContent,
+    });
+    const { res, getStatus, getHeader } = createMockRes();
+
+    await handler(
+      createMockReq("POST", { request: "bro oru website venam", projectType: "website" }),
+      res,
+    );
+
+    expect(getStatus()).toBe(200);
+    expect(generateContent.mock.calls.map((call) => call[0].model)).toEqual([
+      DEFAULT_GEMINI_MODEL,
+      FALLBACK_GEMINI_MODELS[0],
+    ]);
+    expect(getHeader("X-Gemini-Model")).toBe(FALLBACK_GEMINI_MODELS[0]);
+  });
+
+  it("does not try other models when the key is rejected", async () => {
+    const generateContent = vi
+      .fn()
+      .mockRejectedValue(Object.assign(new Error("API key not valid"), { status: 400 }));
+    const handler = createAnalyzeHandler({ getApiKey: () => "bad-key", generateContent });
+    const { res, getStatus } = createMockRes();
+
+    await handler(
+      createMockReq("POST", { request: "Need a site", projectType: "website" }),
+      res,
+    );
+
+    expect(getStatus()).toBe(502);
+    expect(generateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns 429 after every model is rate limited", async () => {
     const generateContent = vi
       .fn()
       .mockRejectedValue(Object.assign(new Error("Quota exceeded"), { status: 429 }));
@@ -238,7 +281,7 @@ describe("POST /api/analyze", () => {
     );
 
     expect(getStatus()).toBe(429);
-    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(generateContent).toHaveBeenCalledTimes(1 + FALLBACK_GEMINI_MODELS.length);
     expect(JSON.stringify(getBody())).not.toContain("secret-key-should-not-leak");
   });
 

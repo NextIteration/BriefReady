@@ -22,3 +22,4 @@ Honest record of how AI tools were used when joining the four members' work. Cla
 - Claude added the progress steps shown while the AI works (`AnalysisProgress.tsx`, `progressSteps.ts`) with tests, and checked the screens in headless Chrome with a fake AI reply.
 - Claude ran the eval again after the change, compared before and after, and fixed four false alarms in the checks.
 - After the team agreed, Claude adjusted the prompt again: whole quotes only, the main deliverable is always listed, fewer extra questions, unsettled choices are unclear.
+- From the team's findings list, Claude added direct PDF download, removed the vague words box and the project type dropdown, and added backup Gemini models.
