@@ -27,6 +27,10 @@ import { buildBrief, makeChecklistRows } from '@/lib/brief'
 import { useChecklistTicks } from '@/lib/persist'
 import { getPendingQuestions } from '@/lib/questions'
 import { getReadiness } from '@/lib/readiness'
+import {
+  normalizeRequirementDrafts,
+  validateRequirementDrafts,
+} from '@/lib/requirementValidation'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -126,6 +130,7 @@ export function ReviewScreen() {
 
   const [requestDraft, setRequestDraft] = useState('')
   const [requirementsDraft, setRequirementsDraft] = useState<RequirementItem[]>([])
+  const [showEditErrors, setShowEditErrors] = useState(false)
   const [openSections, setOpenSections] = useState(DEFAULT_OPEN)
   const ticksOwner = useChecklistTicks((s) => s.reviewId)
   const ticksDone = useChecklistTicks((s) => s.done)
@@ -216,11 +221,13 @@ export function ReviewScreen() {
 
   const handleEnableRequirementEditing = () => {
     setRequirementsDraft(review.requirements.map((item) => ({ ...item })))
+    setShowEditErrors(false)
     setEditingRequirements(true)
   }
 
   const handleCancelRequirementEditing = () => {
     setRequirementsDraft(review.requirements)
+    setShowEditErrors(false)
     setEditingRequirements(false)
     toast.info('Unsaved requirement edits discarded.')
   }
@@ -254,13 +261,20 @@ export function ReviewScreen() {
     setDeleteTarget(null)
   }
 
+  const validationErrors =
+    isEditingRequirements && showEditErrors
+      ? validateRequirementDrafts(requirementsDraft)
+      : {}
+
   const handleSaveRequirementChanges = () => {
-    const hasBlankTitle = requirementsDraft.some((r) => r.title.trim().length === 0)
-    if (hasBlankTitle) {
-      toast.error('Every requirement must have a title before saving.')
+    const errors = validateRequirementDrafts(requirementsDraft)
+    if (Object.keys(errors).length > 0) {
+      setShowEditErrors(true)
+      toast.error('Please fix the highlighted fields before saving.')
       return
     }
-    saveRequirementsEdits(requirementsDraft)
+    setShowEditErrors(false)
+    saveRequirementsEdits(normalizeRequirementDrafts(requirementsDraft))
     toast.success('Requirement changes saved locally (no AI call triggered).')
   }
 
@@ -549,17 +563,27 @@ export function ReviewScreen() {
                                 <div className="space-y-3">
                                   <div className="flex items-start justify-between gap-2">
                                     <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
-                                      <Input
-                                        value={req.title}
-                                        onChange={(e) =>
-                                          handleDraftFieldChange(req.id, {
-                                            title: e.target.value,
-                                          })
-                                        }
-                                        aria-label="Requirement title"
-                                        placeholder="Requirement title"
-                                        className="border-border bg-background/50 text-sm font-medium"
-                                      />
+                                      <div className="space-y-1">
+                                        <Input
+                                          value={req.title}
+                                          onChange={(e) =>
+                                            handleDraftFieldChange(req.id, {
+                                              title: e.target.value,
+                                            })
+                                          }
+                                          aria-label="Requirement title"
+                                          aria-invalid={Boolean(validationErrors[req.id]?.title)}
+                                          placeholder="Requirement title"
+                                          className={`border-border bg-background/50 text-sm font-medium ${
+                                            validationErrors[req.id]?.title ? 'border-destructive' : ''
+                                          }`}
+                                        />
+                                        {validationErrors[req.id]?.title && (
+                                          <p role="alert" className="text-xs font-medium text-destructive">
+                                            {validationErrors[req.id]?.title}
+                                          </p>
+                                        )}
+                                      </div>
                                       <Input
                                         value={req.category}
                                         onChange={(e) =>
@@ -629,17 +653,32 @@ export function ReviewScreen() {
                                     </Select>
                                   </div>
 
-                                  <Textarea
-                                    value={req.value}
-                                    onChange={(e) =>
-                                      handleDraftFieldChange(req.id, {
-                                        value: e.target.value,
-                                      })
-                                    }
-                                    rows={2}
-                                    aria-label="Requirement details"
-                                    className="min-h-14 border-border bg-background/50 text-sm"
-                                  />
+                                  <div className="space-y-1">
+                                    <Textarea
+                                      value={req.value}
+                                      onChange={(e) =>
+                                        handleDraftFieldChange(req.id, {
+                                          value: e.target.value,
+                                        })
+                                      }
+                                      rows={2}
+                                      aria-label="Requirement details"
+                                      aria-invalid={Boolean(validationErrors[req.id]?.value)}
+                                      placeholder={
+                                        req.status === 'confirmed'
+                                          ? 'Enter the confirmed requirement value'
+                                          : 'To be confirmed'
+                                      }
+                                      className={`min-h-14 border-border bg-background/50 text-sm ${
+                                        validationErrors[req.id]?.value ? 'border-destructive' : ''
+                                      }`}
+                                    />
+                                    {validationErrors[req.id]?.value && (
+                                      <p role="alert" className="text-xs font-medium text-destructive">
+                                        {validationErrors[req.id]?.value}
+                                      </p>
+                                    )}
+                                  </div>
 
                                   {req.supportingQuote && (
                                     <div className="flex items-start gap-1.5 rounded bg-background/60 px-2.5 py-1.5 text-xs text-muted-foreground">

@@ -8,6 +8,11 @@ import {
 import { syncDeliverables } from '@/lib/adapters'
 import { AnalysisFailure, runAnalysis } from '@/lib/runAnalysis'
 import {
+  INPUT_ROUTE,
+  routeForScreen,
+  syncBrowserRoute,
+} from '@/lib/navigation'
+import {
   MAX_REQUEST_LENGTH,
   type AppScreen,
   type ProjectReview,
@@ -29,6 +34,7 @@ interface BriefState {
   isAnalyzing: boolean
   analysisError: AnalysisError | null
   isOffline: boolean
+  isRestoring: boolean
   review: ProjectReview | null
   selectedRequirementId: string | null
   isEditingRequest: boolean
@@ -62,13 +68,21 @@ export const useBriefStore = create<BriefState>((set, get) => ({
   isAnalyzing: false,
   analysisError: null,
   isOffline: typeof navigator !== 'undefined' ? !navigator.onLine : false,
+  isRestoring: false,
   review: null,
   selectedRequirementId: null,
   isEditingRequest: false,
   isEditingRequirements: false,
   hasUnsavedChanges: false,
 
-  setActiveScreen: (screen) => set({ activeScreen: screen }),
+  setActiveScreen: (screen) =>
+    set((state) => {
+      syncBrowserRoute(
+        routeForScreen(screen, state.review?.id ?? null),
+        'push'
+      )
+      return { activeScreen: screen }
+    }),
 
   setDraftRequest: (text) =>
     set((state) => ({
@@ -140,6 +154,7 @@ export const useBriefStore = create<BriefState>((set, get) => ({
 
     try {
       const result = await runAnalysis(trimmed, projectType)
+      const wasOnReview = get().activeScreen === 'review'
       set({
         review: result,
         activeScreen: 'review',
@@ -149,6 +164,10 @@ export const useBriefStore = create<BriefState>((set, get) => ({
         isEditingRequirements: false,
         hasUnsavedChanges: false,
       })
+      syncBrowserRoute(
+        routeForScreen('review', result.id),
+        wasOnReview ? 'replace' : 'push'
+      )
       return true
     } catch (error) {
       const failure = error instanceof AnalysisFailure ? error : null
@@ -248,7 +267,8 @@ export const useBriefStore = create<BriefState>((set, get) => ({
     }
   },
 
-  resetToNewProject: () =>
+  resetToNewProject: () => {
+    syncBrowserRoute(INPUT_ROUTE, 'push')
     set({
       activeScreen: 'input',
       selectedRequirementId: null,
@@ -256,5 +276,6 @@ export const useBriefStore = create<BriefState>((set, get) => ({
       isEditingRequirements: false,
       hasUnsavedChanges: false,
       analysisError: null,
-    }),
+    })
+  },
 }))

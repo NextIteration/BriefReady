@@ -91,17 +91,7 @@ export function buildClientMessage(
   }
 
   const numbered = pending.map(
-    ({ question, options }, index) => {
-      const choices = [
-        ...options,
-        "Other (please specify)",
-      ];
-
-      return [
-        `${index + 1}. ${question.text}`,
-        `   Possible options: ${choices.join(" / ")}`,
-      ].join("\n");
-    }
+    ({ question }, index) => `${index + 1}. ${question.text}`
   );
 
   return [
@@ -111,6 +101,6 @@ export function buildClientMessage(
 
     ...numbered,
 
-    "Please reply with your preferred options or your own answers. Thank you!",
+    "Please reply with your answers. Thank you!",
   ].join("\n\n");
 }
