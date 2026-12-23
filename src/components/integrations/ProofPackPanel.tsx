@@ -21,7 +21,7 @@ export function ProofPackPanel({ review }: { review: ProjectReview }) {
     const ok = await copyText(proofPackToMarkdown(review))
     if (ok) {
       setCopied(true)
-      toast.success('Proof Pack copied to clipboard.')
+      toast.success('Copied to clipboard')
       setTimeout(() => setCopied(false), 2000)
     } else {
       toast.error('Could not copy. Please check clipboard permissions.')

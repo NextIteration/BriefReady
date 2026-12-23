@@ -1,31 +1,23 @@
 import { useId, useState } from "react";
+import { Check, CopyIcon } from "lucide-react";
+import { toast } from "sonner";
 import { AnalysisProgress } from "@/components/AnalysisProgress";
-
+import { copyText } from "@/lib/share";
 import type { Item, Question } from "@/lib/types";
-
 import {
   getPendingQuestions,
   buildClientMessage,
   type RankedQuestion,
 } from "@/lib/questions";
-
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
 import {
   Card,
   CardHeader,
   CardTitle,
   CardContent,
 } from "@/components/ui/card";
-
-import {
-  RadioGroup,
-  RadioGroupItem,
-} from "@/components/ui/radio-group";
-
 import { Textarea } from "@/components/ui/textarea";
-import { CopyIcon } from "lucide-react";
 
 export type TypedAnswer = { question: string; answer: string };
 
@@ -47,33 +39,24 @@ function QuestionCard({
   entry,
   isFollowUp,
   canSave,
+  value,
+  disabled,
   onAnswer,
 }: {
   entry: RankedQuestion;
   isFollowUp: boolean;
   canSave: boolean;
+  value: string;
+  disabled: boolean;
   onAnswer: (answer: string | null) => void;
 }) {
-  const { question, item, options } = entry;
-
-  const [choice, setChoice] = useState("");
-  const [otherText, setOtherText] = useState("");
-  const groupId = useId();
-
-  const choices = [...options, "Other"];
-  const otherIndex = String(choices.length - 1);
-
-  function report(nextChoice: string, nextOther: string) {
-    if (nextChoice === "") return onAnswer(null);
-    if (nextChoice === otherIndex) return onAnswer(nextOther.trim());
-    return onAnswer(choices[Number(nextChoice)]);
-  }
+  const { question, item } = entry;
+  const inputId = useId();
 
   return (
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
-
           <Badge
             variant={
               item.importance === "critical"
@@ -97,7 +80,6 @@ function QuestionCard({
               Follow-up
             </Badge>
           )}
-
         </div>
 
         <CardTitle>
@@ -110,66 +92,35 @@ function QuestionCard({
         </p>
       </CardHeader>
 
-      <CardContent className="space-y-3">
-
-        <p className="text-xs font-medium
-                      text-muted-foreground">
-          Possible meanings, not facts
-        </p>
-
-        <RadioGroup
-          value={choice}
-          onValueChange={(value) => {
-            setChoice(value);
-            report(value, otherText);
-          }}
-          aria-label={question.text}
-          className="flex flex-wrap gap-2"
+      <CardContent className="space-y-2">
+        <label
+          htmlFor={inputId}
+          className="block text-xs font-medium text-muted-foreground"
         >
-          {choices.map((option, index) => {
-            const id = `${groupId}-${index}`;
+          Client&apos;s answer
+        </label>
 
-            return (
-              <div
-                key={id}
-                className="flex min-h-11 items-center gap-2.5 rounded-lg border border-input bg-card px-3 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/10"
-              >
-                <RadioGroupItem
-                  id={id}
-                  value={String(index)}
-                />
+        <Textarea
+          id={inputId}
+          value={value}
+          disabled={disabled}
+          rows={3}
+          onChange={(event) => {
+            const raw = event.target.value;
+            onAnswer(raw.trim() === "" ? null : raw);
+          }}
+          placeholder="Paste or type the client's response here..."
+          aria-label={`Answer for: ${question.text}`}
+          className="min-h-20 resize-y border-border bg-surface-input text-sm leading-relaxed focus-visible:border-primary focus-visible:ring-primary/20"
+        />
 
-                <label
-                  htmlFor={id}
-                  className="flex-1 cursor-pointer py-2.5 text-sm"
-                >
-                  {option}
-                </label>
-              </div>
-            );
-          })}
-        </RadioGroup>
-
-        {choice === otherIndex && (
-          <Textarea
-            value={otherText}
-            onChange={(event) => {
-              setOtherText(event.target.value);
-              report(choice, event.target.value);
-            }}
-            placeholder="Type the client's own answer"
-            aria-label={`Other answer for: ${question.text}`}
-          />
-        )}
-
-        {choice !== "" && (
+        {value.trim() !== "" && (
           <p className="text-xs text-muted-foreground">
             {canSave
               ? "Press Save & Review to add this answer. Nothing is confirmed until the review is updated."
-              : "Draft selection only — this does not confirm the requirement."}
+              : "Draft answer only — this does not confirm the requirement."}
           </p>
         )}
-
       </CardContent>
     </Card>
   );
@@ -183,15 +134,22 @@ export function QuestionsPanel({
 }: Props) {
   const pending = getPendingQuestions(items, questions);
 
-  // What the user has picked or typed so far, by question id.
+  // What the user has typed so far, by question id. Blank entries are omitted.
   const [typed, setTyped] = useState<Record<string, TypedAnswer>>({});
   const [saving, setSaving] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [copyFailedFor, setCopyFailedFor] = useState<string | null>(null);
   const [saveResult, setSaveResult] = useState<{
     ok: boolean;
     message: string;
   } | null>(null);
 
-  const touched = Object.values(typed);
+  const nonEmptyAnswers = Object.values(typed)
+    .map((entry) => ({
+      question: entry.question,
+      answer: entry.answer.trim(),
+    }))
+    .filter((entry) => entry.answer !== "");
 
   function setAnswer(
     entry: RankedQuestion,
@@ -211,9 +169,9 @@ export function QuestionsPanel({
   }
 
   async function save() {
-    if (!onSaveAnswers) return;
+    if (!onSaveAnswers || nonEmptyAnswers.length === 0) return;
     setSaving(true);
-    const result = await onSaveAnswers(touched);
+    const result = await onSaveAnswers(nonEmptyAnswers);
     setSaving(false);
     setSaveResult(result);
     if (result.ok) setTyped({});
@@ -221,33 +179,16 @@ export function QuestionsPanel({
 
   const message = buildClientMessage(pending);
 
-  const [feedback, setFeedback] = useState<{
-    message: string;
-    status: "copied" | "error";
-  } | null>(null);
-
-  const status =
-    feedback?.message === message
-      ? feedback.status
-      : null;
-
   async function copyMessage() {
-    try {
-      if (!navigator.clipboard) {
-        throw new Error("Clipboard unavailable");
-      }
-
-      await navigator.clipboard.writeText(message);
-
-      setFeedback({
-        message,
-        status: "copied",
-      });
-    } catch {
-      setFeedback({
-        message,
-        status: "error",
-      });
+    const ok = await copyText(message);
+    if (ok) {
+      setCopyFailedFor(null);
+      setCopied(true);
+      toast.success("Copied to clipboard");
+      setTimeout(() => setCopied(false), 2000);
+    } else {
+      setCopyFailedFor(message);
+      toast.error("Could not copy to clipboard. Please check clipboard permissions.");
     }
   }
 
@@ -259,14 +200,11 @@ export function QuestionsPanel({
 
   return (
     <section className="space-y-6">
-
-      <div className="flex flex-wrap items-center
-                      justify-between gap-3">
-
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground">
-            {pending.length} pending questions
-            · Critical first
+            {pending.length} pending question{pending.length === 1 ? "" : "s"}
+            {" "}· Critical first
           </p>
         </div>
 
@@ -276,11 +214,26 @@ export function QuestionsPanel({
           onClick={() => void copyMessage()}
           disabled={pending.length === 0}
         >
-          <CopyIcon className="size-4" />
-          Copy client message
+          {copied ? <Check className="size-4" /> : <CopyIcon className="size-4" />}
+          {copied ? "Copied" : "Copy client message"}
         </Button>
-
       </div>
+
+      {copyFailedFor === message && (
+        <div className="space-y-2">
+          <p role="alert" className="text-sm text-destructive">
+            Clipboard access failed. Select and copy the message below manually.
+          </p>
+
+          <Textarea
+            value={message}
+            readOnly
+            aria-label="Client message"
+            onFocus={(event) => event.currentTarget.select()}
+            className="min-h-48"
+          />
+        </div>
+      )}
 
       {pending.length === 0 ? (
         <Card>
@@ -295,14 +248,12 @@ export function QuestionsPanel({
       ) : (
         pending.map((entry) => (
           <QuestionCard
-            key={JSON.stringify([
-              entry.question.id,
-              entry.question.text,
-              entry.options,
-            ])}
+            key={entry.question.id}
             entry={entry}
             isFollowUp={followUpIds.includes(entry.question.id)}
             canSave={Boolean(onSaveAnswers)}
+            value={typed[entry.question.id]?.answer ?? ""}
+            disabled={saving}
             onAnswer={(answer) => setAnswer(entry, answer)}
           />
         ))
@@ -313,11 +264,11 @@ export function QuestionsPanel({
           <Button
             type="button"
             onClick={() => void save()}
-            disabled={saving || touched.length === 0}
+            disabled={saving || nonEmptyAnswers.length === 0}
           >
             {saving
               ? "Updating review…"
-              : `Save & Review (${touched.length} answer${touched.length === 1 ? "" : "s"})`}
+              : `Save & Review (${nonEmptyAnswers.length} answer${nonEmptyAnswers.length === 1 ? "" : "s"})`}
           </Button>
 
           <AnalysisProgress active={saving} />
@@ -327,7 +278,7 @@ export function QuestionsPanel({
               role={saveResult.ok ? "status" : "alert"}
               className={
                 saveResult.ok
-                  ? "text-sm text-green-700 dark:text-green-400"
+                  ? "text-sm text-status-confirmed-fg"
                   : "text-sm text-destructive"
               }
             >
@@ -336,35 +287,6 @@ export function QuestionsPanel({
           )}
         </div>
       )}
-
-      {status === "copied" && (
-        <p
-          role="status"
-          className="text-sm text-green-700 dark:text-green-400"
-        >
-          Client message copied successfully.
-        </p>
-      )}
-
-      {status === "error" && (
-        <div className="space-y-2">
-          <p role="alert" className="text-sm text-destructive">
-            Clipboard access failed.
-            Select and copy the message below manually.
-          </p>
-
-          <Textarea
-            value={message}
-            readOnly
-            aria-label="Client message"
-            onFocus={(event) =>
-              event.currentTarget.select()
-            }
-            className="min-h-48"
-          />
-        </div>
-      )}
-
     </section>
   );
 }

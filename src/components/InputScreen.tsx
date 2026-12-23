@@ -3,7 +3,6 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { AnalysisProgress } from '@/components/AnalysisProgress'
 import { BackupControls } from '@/components/BackupControls'
-import { BeforeAfterExample } from '@/components/BeforeAfterExample'
 import { RecentProjects } from '@/components/RecentProjects'
 import { Card, CardContent } from '@/components/ui/card'
 import {
@@ -69,8 +68,6 @@ export function InputScreen() {
           Works with English, Manglish and Hinglish.
         </p>
       </div>
-
-      <BeforeAfterExample />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-heading text-xl font-extrabold tracking-tight text-foreground">
