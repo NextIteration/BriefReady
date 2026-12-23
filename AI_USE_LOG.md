@@ -19,3 +19,4 @@ Honest record of how AI tools were used when joining the four members' work. Cla
 - Claude ran the eval on the live site, wrote `eval-report.md` and added notes from reading the answers.
 - After the team agreed, Claude edited `SYSTEM_PROMPT` (missing-item checklist, no made-up prices, vague dates, splitting, clearer questions).
 - Claude added the promise line, the static before/after example (`BeforeAfterExample.tsx`) and clearer example buttons on the first screen.
+- Claude added the progress steps shown while the AI works (`AnalysisProgress.tsx`, `progressSteps.ts`) with tests, and checked the screens in headless Chrome with a fake AI reply.

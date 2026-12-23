@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { AnalysisProgress } from "@/components/AnalysisProgress";
 
 import type { Item, Question } from "@/lib/types";
 
@@ -318,6 +319,8 @@ export function QuestionsPanel({
               ? "Updating review…"
               : `Save & Review (${touched.length} answer${touched.length === 1 ? "" : "s"})`}
           </Button>
+
+          <AnalysisProgress active={saving} />
 
           {saveResult && (
             <p
