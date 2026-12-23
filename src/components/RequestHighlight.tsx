@@ -5,6 +5,8 @@ import type { RequirementItem } from '@/types/brief'
 
 interface RequestHighlightProps {
   originalRequest: string
+  /** All requirements: their quotes are coloured by status (solid line = confirmed, dashed = unclear). */
+  requirements: RequirementItem[]
   selectedRequirement: RequirementItem | null
   onClearSelection: () => void
 }
@@ -70,8 +72,50 @@ function findQuoteRange(
   return null
 }
 
+interface Segment {
+  text: string
+  status: 'confirmed' | 'unclear' | null
+  isSelected: boolean
+}
+
+/** Split the request into plain and quoted parts. The selected quote always wins an overlap. */
+function buildSegments(
+  text: string,
+  requirements: RequirementItem[],
+  selected: RequirementItem | null
+): Segment[] {
+  const taken: Array<{ start: number; end: number; item: RequirementItem }> = []
+  const ordered = selected
+    ? [selected, ...requirements.filter((r) => r.id !== selected.id)]
+    : requirements
+
+  for (const item of ordered) {
+    if (item.status === 'missing') continue
+    const range = findQuoteRange(text, item)
+    if (!range) continue
+    if (taken.some((t) => range.start < t.end && t.start < range.end)) continue
+    taken.push({ start: range.start, end: range.end, item })
+  }
+  taken.sort((a, b) => a.start - b.start)
+
+  const segments: Segment[] = []
+  let at = 0
+  for (const { start, end, item } of taken) {
+    if (start > at) segments.push({ text: text.slice(at, start), status: null, isSelected: false })
+    segments.push({
+      text: text.slice(start, end),
+      status: item.status === 'confirmed' ? 'confirmed' : 'unclear',
+      isSelected: item.id === selected?.id,
+    })
+    at = end
+  }
+  if (at < text.length) segments.push({ text: text.slice(at), status: null, isSelected: false })
+  return segments
+}
+
 export function RequestHighlight({
   originalRequest,
+  requirements,
   selectedRequirement,
   onClearSelection,
 }: RequestHighlightProps) {
@@ -80,6 +124,11 @@ export function RequestHighlight({
   const match = useMemo(
     () => findQuoteRange(originalRequest, selectedRequirement),
     [originalRequest, selectedRequirement]
+  )
+
+  const segments = useMemo(
+    () => buildSegments(originalRequest, requirements, selectedRequirement),
+    [originalRequest, requirements, selectedRequirement]
   )
 
   useEffect(() => {
@@ -132,20 +181,23 @@ export function RequestHighlight({
         </div>
       )}
 
-      <div className="rounded-lg border border-border bg-surface-input p-4 text-sm leading-relaxed whitespace-pre-wrap text-foreground">
-        {match ? (
-          <>
-            {originalRequest.slice(0, match.start)}
+      <div className="text-base leading-loose whitespace-pre-wrap text-foreground">
+        {segments.map((segment, index) =>
+          segment.status === null ? (
+            <span key={index}>{segment.text}</span>
+          ) : (
             <mark
-              ref={markRef}
-              className="rounded-sm bg-status-unclear-bg px-1 py-0.5 font-medium text-foreground ring-1 ring-primary/50"
+              key={index}
+              ref={segment.isSelected ? markRef : undefined}
+              className={`scroll-mt-24 rounded-sm border-b-2 px-0.5 py-0.5 ${
+                segment.status === 'confirmed'
+                  ? 'border-solid border-status-confirmed-fg bg-status-confirmed-bg text-status-confirmed-fg'
+                  : 'border-dashed border-status-unclear-fg bg-status-unclear-bg text-status-unclear-fg'
+              } ${segment.isSelected ? 'font-semibold ring-2 ring-primary' : ''}`}
             >
-              {originalRequest.slice(match.start, match.end)}
+              {segment.text}
             </mark>
-            {originalRequest.slice(match.end)}
-          </>
-        ) : (
-          originalRequest
+          )
         )}
       </div>
     </div>

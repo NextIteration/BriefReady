@@ -4,9 +4,8 @@
 @import "@fontsource-variable/geist";
 
 @theme inline {
-  --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-heading: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', 'Geist Variable', sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -28,6 +27,10 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --color-copy: var(--copy);
+  --color-copy-hover: var(--copy-hover);
+  --color-danger: var(--danger);
+
   --color-surface-input: var(--surface-input);
   --color-status-confirmed-bg: var(--status-confirmed-bg);
   --color-status-confirmed-fg: var(--status-confirmed-fg);
@@ -45,7 +48,7 @@
 :root {
   --background: #FAF7ED;
   --foreground: #292722;
-  --card: #F2EEE3;
+  --card: #FFFFFF;
   --card-foreground: #292722;
   --popover: #FFFDF7;
   --popover-foreground: #292722;
@@ -63,6 +66,11 @@
   --input: #E4DDD0;
   --ring: #AD5934;
   --radius: 0.625rem;
+
+  /* Button colours: teal = copy/download, red = delete */
+  --copy: #2F7A78;
+  --copy-hover: #25625F;
+  --danger: #B8201A;
 
   /* BriefReady surface & requirement status tokens */
   --surface-input: #FFFDF7;
@@ -88,4 +96,19 @@
   h1, h2 {
     font-family: var(--font-heading);
   }
+}
+
+/* Panels inside a collapsible Review section: the section is the card,
+   so the panel's own card frame is removed. */
+.review-section-body [data-slot='card'] {
+  --card-spacing: 0px;
+  gap: 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.review-section-body [data-slot='card-header'] {
+  border-radius: 0;
 }

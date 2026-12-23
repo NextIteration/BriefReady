@@ -5,6 +5,7 @@ import {
   mergeAfterAnswers,
   validateAnswers,
 } from '@/lib/answers'
+import { syncDeliverables } from '@/lib/adapters'
 import { AnalysisFailure, runAnalysis } from '@/lib/runAnalysis'
 import {
   MAX_REQUEST_LENGTH,
@@ -171,6 +172,11 @@ export const useBriefStore = create<BriefState>((set, get) => ({
         review: {
           ...state.review,
           requirements: updatedRequirements,
+          deliverables: syncDeliverables(
+            state.review.deliverables,
+            state.review.requirements,
+            updatedRequirements
+          ),
         },
         isEditingRequirements: false,
         hasUnsavedChanges: false,

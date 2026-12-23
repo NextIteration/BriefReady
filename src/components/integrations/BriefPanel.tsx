@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Check, Copy, FileDown, Printer } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import { reviewToProject } from '@/lib/adapters'
 import { briefToMarkdown, briefToText, buildBrief, fileSlug, TBC } from '@/lib/brief'
 import { printAsPdf } from '@/lib/exportDocs'
@@ -43,10 +43,7 @@ export function BriefPanel({ review }: BriefPanelProps) {
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <CardTitle className="font-heading text-lg font-normal text-foreground">
-              Project Brief
-            </CardTitle>
-            <CardDescription className="mt-0.5 text-xs">
+            <CardDescription className="text-sm">
               Confirmed scope is separated from items that are still to be confirmed.
             </CardDescription>
           </div>
@@ -54,37 +51,34 @@ export function BriefPanel({ review }: BriefPanelProps) {
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant="copy"
               size="sm"
               onClick={handleCopy}
-              className="border-border bg-surface-input"
             >
               {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
               {copied ? 'Copied' : 'Copy brief'}
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="copy"
               size="sm"
               onClick={handleDownload}
-              className="border-border bg-surface-input"
             >
               <FileDown className="size-3.5" />
               Download PRD (.md)
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="copy"
               size="sm"
               onClick={() => {
                 if (!printAsPdf(`Project brief: ${brief.title}`, briefToMarkdown(brief))) {
                   toast.error('Could not open the print dialog.')
                 }
               }}
-              className="border-border bg-surface-input"
             >
               <Printer className="size-3.5" />
-              Save as PDF
+              Download PDF
             </Button>
           </div>
         </div>
