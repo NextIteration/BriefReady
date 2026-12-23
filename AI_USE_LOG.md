@@ -16,3 +16,4 @@ Honest record of how AI tools were used when joining the four members' work. Cla
 ## Round 2 improvements (`round2-improvements`)
 
 - Claude wrote the AI answer quality eval (`npm run eval`, `scripts/`) with its tests, including turning `expectedNotes` into checkable points. The checks are approximate.
+- Claude ran the eval on the live site, wrote `eval-report.md` and added notes from reading the answers.
