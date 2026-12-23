@@ -103,6 +103,8 @@ export function numbersIn(text: string): string[] {
 
 const ABSTRACT_OPTION = /^(a |an )?(fixed amount|range|specific date)\.?$/i;
 const MAX_QUESTION_WORDS = 17;
+/** A price written in a request or an answer option. */
+const PRICE = /[₹$]\s?\d|\b(?:rupees?|rs\.?|inr|usd|dollars?|lakh)(?![A-Za-z])|\b\d+\s?k\b/i;
 
 export function checkResponse(request: string, body: EvalResponse, banned: string[]): Problem[] {
   const problems: Problem[] = [];
@@ -151,6 +153,9 @@ export function checkResponse(request: string, body: EvalResponse, banned: strin
     const words = question.text.trim().split(/\s+/).length;
     if (words > MAX_QUESTION_WORDS) confusing(`${name} is ${words} words long (the rule is under 18).`);
     for (const option of question.options) {
+      if (PRICE.test(option) && !PRICE.test(request)) {
+        invented(`${name} offers a price the client never mentioned: "${option}".`);
+      }
       if (ABSTRACT_OPTION.test(option.trim())) confusing(`${name} has a vague option: "${option}".`);
     }
   }

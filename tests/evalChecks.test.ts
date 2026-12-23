@@ -88,6 +88,18 @@ describe("general checks", () => {
     ]);
   });
 
+  it("flags price options only when the client gave no price", () => {
+    const body = response({
+      questions: [
+        { id: "Q-1", text: "How much?", why: "To plan.", options: ["Under 5,000 rupees", "You suggest"] },
+      ],
+    });
+    expect(types(checkResponse("I need a logo, keep it affordable", body, banned))).toEqual([
+      "invented_fact",
+    ]);
+    expect(checkResponse(REQUEST, body, banned)).toEqual([]);
+  });
+
   it("writes out short number forms", () => {
     expect(numbersIn("$4,000, 25k, 2 lakh")).toEqual(["4000", "25000", "200000"]);
   });

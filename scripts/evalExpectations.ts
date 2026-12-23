@@ -52,7 +52,7 @@ export const EXPECTATIONS: Record<string, ExpectedPoint[]> = {
     confirmed("Fees reminder", "fees reminder"),
     unclear("Small budget", "budget kurav"),
     deadline,
-    missing("iPhone (iOS) version", ["ios", "iphone", "apple", "platform"]),
+    missing("iPhone (iOS) version", ["ios", "iphone", "apple"]),
   ],
   "EVAL-04": [
     confirmed("Logo", "logo venam"),
@@ -119,7 +119,7 @@ export const EXPECTATIONS: Record<string, ExpectedPoint[]> = {
     confirmed("Dark mode", "dark mode"),
     unclear("ASAP deadline", "ASAP"),
     budget,
-    missing("Android version", ["android", "platform"]),
+    missing("Android version", ["android"]),
   ],
   "EVAL-13": [
     confirmed("Booking app", "booking app"),
