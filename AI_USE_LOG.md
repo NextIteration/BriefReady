@@ -12,3 +12,7 @@ Honest record of how AI tools were used when joining the four members' work. Cla
 - Checks run after each step: `npm run build`, `npm test`; at the end `npm run lint` (3 old shadcn warnings remain) and a browser test with a mocked AI server.
 - Not tested by the assistant: a real Gemini call and the live Vercel site. The team must test those.
 - On `ui-polish`, Claude designed two layout options and built the one the team chose: collapsible Review sections, new fonts and button colours. It also rewrote the client questions in plain language, in the Gemini prompt and in the saved examples, and made the checklist follow requirement edits. Masking and storage did not change.
+
+## Round 2 improvements (`round2-improvements`)
+
+- Claude wrote the AI answer quality eval (`npm run eval`, `scripts/`) with its tests, including turning `expectedNotes` into checkable points. The checks are approximate.
