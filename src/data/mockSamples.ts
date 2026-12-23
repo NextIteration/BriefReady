@@ -9,7 +9,7 @@ import type {
 export const EXAMPLE_PRESETS: ExampleRequestPreset[] = [
   {
     id: 'english',
-    label: 'English',
+    label: 'Studio website (English)',
     languageLabel: 'English — Website',
     projectType: 'website',
     requestText:
@@ -17,7 +17,7 @@ export const EXAMPLE_PRESETS: ExampleRequestPreset[] = [
   },
   {
     id: 'manglish',
-    label: 'Manglish',
+    label: 'Bakery website (Manglish)',
     languageLabel: 'Manglish — Bakery',
     projectType: 'website',
     requestText:
@@ -25,7 +25,7 @@ export const EXAMPLE_PRESETS: ExampleRequestPreset[] = [
   },
   {
     id: 'hinglish',
-    label: 'Hinglish',
+    label: 'Grocery app (Hinglish)',
     languageLabel: 'Hinglish — App',
     projectType: 'mobile_app',
     requestText:
