@@ -82,7 +82,8 @@ export const EXPECTATIONS: Record<string, ExpectedPoint[]> = {
   ],
   "EVAL-08": [
     confirmed("10 reels", "10 reels"),
-    confirmed("Next week", "next week"),
+    // Team decision: a period without a calendar date is unclear (expectedNotes says confirmed).
+    unclear("Next week (exact date)", "next week"),
     confirmed("Copyright-free music", "copyright"),
     missing("Who gives the raw videos", ["footage", "raw", "video files", "clips"]),
     budget,
