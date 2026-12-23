@@ -1,8 +1,8 @@
 # AI answer quality report
 
-Run on 2026-12-23 05:27 UTC against `brief-ready-hacksmiths.vercel.app/api/analyze`.
+Run on 2026-12-23 07:17 UTC against `brief-ready-hacksmiths.vercel.app/api/analyze`.
 
-**6 of 20 tested requests passed**, 25 problem(s) found, 0 not tested.
+**17 of 20 tested requests passed**, 6 problem(s) found, 0 not tested.
 
 The checks are automatic and approximate. "Missed point" and "Wrong status" compare quotes and
 titles with expectedNotes, so read the saved answer before trusting a single flag.
@@ -11,66 +11,47 @@ titles with expectedNotes, so read the saved answer before trusting a single fla
 
 | Request | Language | Project type | Result | Claims rejected by server |
 |---|---|---|---|---|
-| EVAL-01 | manglish | website | 1 problem(s) | 0 |
-| EVAL-02 | manglish | website | 1 problem(s) | 0 |
-| EVAL-03 | manglish | mobile_app | 3 problem(s) | 0 |
-| EVAL-04 | manglish | logo_branding | 1 problem(s) | 0 |
+| EVAL-01 | manglish | website | Passed | 0 |
+| EVAL-02 | manglish | website | Passed | 0 |
+| EVAL-03 | manglish | mobile_app | Passed | 0 |
+| EVAL-04 | manglish | logo_branding | 2 problem(s) | 1 |
 | EVAL-05 | hinglish | website | Passed | 0 |
 | EVAL-06 | hinglish | mobile_app | Passed | 0 |
-| EVAL-07 | hinglish | logo_branding | 2 problem(s) | 1 |
+| EVAL-07 | hinglish | logo_branding | 3 problem(s) | 1 |
 | EVAL-08 | hinglish | other | Passed | 0 |
-| EVAL-09 | english | website | 1 problem(s) | 0 |
-| EVAL-10 | english | website | 1 problem(s) | 0 |
+| EVAL-09 | english | website | Passed | 0 |
+| EVAL-10 | english | website | Passed | 0 |
 | EVAL-11 | english | website | Passed | 0 |
-| EVAL-12 | english | mobile_app | 2 problem(s) | 1 |
-| EVAL-13 | english | mobile_app | 1 problem(s) | 0 |
-| EVAL-14 | english | logo_branding | 2 problem(s) | 0 |
-| EVAL-15 | english | logo_branding | 3 problem(s) | 1 |
+| EVAL-12 | english | mobile_app | Passed | 0 |
+| EVAL-13 | english | mobile_app | Passed | 0 |
+| EVAL-14 | english | logo_branding | Passed | 0 |
+| EVAL-15 | english | logo_branding | Passed | 0 |
 | EVAL-16 | english | other | Passed | 0 |
-| EVAL-17 | english | other | 1 problem(s) | 0 |
+| EVAL-17 | english | other | Passed | 0 |
 | EVAL-18 | english | website | Passed | 0 |
-| EVAL-19 | english | website | 1 problem(s) | 0 |
-| EVAL-20 | english | other | 5 problem(s) | 0 |
+| EVAL-19 | english | website | Passed | 0 |
+| EVAL-20 | english | other | 1 problem(s) | 0 |
 
 ## Problems by type
 
-### Wrong status (4)
+### Wrong status (3)
 
-- **EVAL-04**: Friday (exact date): expected unclear, but REQ-4 "Friday deadline" is confirmed.
-- **EVAL-14**: End of month: expected unclear, but REQ-8 "Deadline" is confirmed.
-- **EVAL-15**: Logo refresh: expected confirmed, but REQ-1 "Minimal logo refresh" is unclear.
+- **EVAL-04**: Logo: expected confirmed, but REQ-1 "Modern design" is unclear.
+- **EVAL-07**: Blue or green: expected unclear, but REQ-3 "Blue or green color" is confirmed.
 - **EVAL-20**: Social media launch help: expected unclear, but REQ-1 "Social media launch" is confirmed.
 
-### Missed point (14)
+### Missed point (1)
 
-- **EVAL-01**: Content: expected a missing item, but none was found.
-- **EVAL-02**: Deadline: expected a missing item, but none was found.
-- **EVAL-03**: iPhone (iOS) version: expected a missing item, but none was found.
-- **EVAL-07**: Deadline: expected a missing item, but none was found.
-- **EVAL-09**: Design direction: expected a missing item, but none was found.
-- **EVAL-10**: Pages: expected a missing item, but none was found.
-- **EVAL-12**: Android version: expected a missing item, but none was found.
-- **EVAL-13**: Phone type (platform): expected a missing item, but none was found.
-- **EVAL-14**: Style examples: expected a missing item, but none was found.
-- **EVAL-15**: File formats: expected a missing item, but none was found.
-- **EVAL-17**: What the message says: expected a missing item, but none was found.
-- **EVAL-19**: Photos: expected a missing item, but none was found.
-- **EVAL-20**: Which platforms: expected a missing item, but none was found.
-- **EVAL-20**: Who makes the content: expected a missing item, but none was found.
+- **EVAL-07**: Logo: expected a confirmed item, but none was found.
 
 ### Confusing question (0)
 
 None.
 
-### Invented fact (7)
+### Invented fact (2)
 
-- **EVAL-03**: Q-1 "How much would you like to spend on this?" offers a price the client never mentioned: "Under ten thousand rupees".
-- **EVAL-03**: Q-1 "How much would you like to spend on this?" offers a price the client never mentioned: "Ten to twenty thousand rupees".
+- **EVAL-04**: The server's quote check rejected 1 AI claim(s). The user never saw them.
 - **EVAL-07**: The server's quote check rejected 1 AI claim(s). The user never saw them.
-- **EVAL-12**: The server's quote check rejected 1 AI claim(s). The user never saw them.
-- **EVAL-15**: The server's quote check rejected 1 AI claim(s). The user never saw them.
-- **EVAL-20**: Q-2 "How much money can you spend on this launch?" offers a price the client never mentioned: "Under five thousand rupees".
-- **EVAL-20**: Q-2 "How much money can you spend on this launch?" offers a price the client never mentioned: "Up to twenty thousand rupees".
 
 ## Requests
 
@@ -95,18 +76,27 @@ None.
 - **EVAL-19**: Need a wedding invitation website in English and Malayalam with RSVP form and Google Maps link. Keep it elegant. Budget not decided yet.
 - **EVAL-20**: Looking for someone to help with our social media launch. Something viral and affordable.
 
+## Before and after the prompt change
+
+Both runs were scored with the same checks, against the live site.
+
+| | Before | After |
+|---|---|---|
+| Requests passed | 5 of 20 | 17 of 20 |
+| Problems flagged | 26 | 6 |
+| Items listed as missing (all requests) | 24 | 65 |
+| Questions for the client (all requests) | 46 | 85 |
+| Most questions for one request | 5 | 6 |
+
+AI answers vary between runs, so small differences may be chance.
+
 ## Found by reading the answers (not by the automatic checks)
 
-Written by Claude after reading all 20 saved answers from this run.
+Written by Claude after reading all 20 answers from the "after" run.
 
-### Confusing questions
-
-- **EVAL-04**: a question about the logo asks about "your cafe pictures".
-- **EVAL-10**: "load fast" leads to a question about image files, with the option "We need help reducing file sizes".
-- **EVAL-16**: asks for "the exact date" of Demo Day, but every option is a rough period.
-
-### Other
-
-- **EVAL-14**: "Sustainable tea brand" is listed as a requirement, repeating the brand kit.
-- **EVAL-09** and **EVAL-14**: no questions at all, because nothing was marked unclear or missing.
-- **EVAL-02** and **EVAL-15**: the first try failed (busy or unreachable); the retry worked.
+- **EVAL-04 and EVAL-07**: the logo, the main thing the client asked for, is not listed at all. The server
+  rejected one claim in each, most likely the logo with a quote that had words cut out of the middle.
+- **EVAL-07, EVAL-10, EVAL-15**: words with similar meanings get separate items (clean / minimal,
+  fresh / modern, quick / minimal / nothing too fancy), so questions repeat.
+- Six unclear or missing items across the run have no question.
+- Some titles repeat the prompt's wording, such as "Material to give" and "Examples they like".
