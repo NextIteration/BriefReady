@@ -9,7 +9,7 @@ Freelancers get vague client requests ("bro ente bakery-kku oru website venam, s
 
 ## How to use it
 
-1. Paste a client request (or press an example) and choose the project type.
+1. Paste a client request (or press an example). The project type is read from the text; if it does not say, the app asks the client.
 2. Press **Analyse Request**.
 3. Review: click a requirement to highlight the client's words. Press **Enable Editing** to change anything.
 4. Answer the questions (pick an option or type your own) and press **Save & Review**. The review updates in one AI call. Anything that changed is flagged.

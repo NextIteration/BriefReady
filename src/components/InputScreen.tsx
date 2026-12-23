@@ -5,33 +5,20 @@ import { AnalysisProgress } from '@/components/AnalysisProgress'
 import { BackupControls } from '@/components/BackupControls'
 import { RecentProjects } from '@/components/RecentProjects'
 import { Card, CardContent } from '@/components/ui/card'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { EXAMPLE_PRESETS } from '@/data/mockSamples'
+import { detectProjectType } from '@/lib/detectProjectType'
 import { useBriefStore } from '@/store/useBriefStore'
-import {
-  MAX_REQUEST_LENGTH,
-  PROJECT_TYPE_LABELS,
-  type ExampleRequestPreset,
-  type ProjectType,
-} from '@/types/brief'
+import { MAX_REQUEST_LENGTH, type ExampleRequestPreset } from '@/types/brief'
 
 export function InputScreen() {
   const {
     draftRequest,
-    draftProjectType,
     isAnalyzing,
     analysisError,
     isOffline,
     review,
     setDraftRequest,
-    setDraftProjectType,
     analyzeRequest,
     setActiveScreen,
   } = useBriefStore()
@@ -42,12 +29,11 @@ export function InputScreen() {
 
   const handleLoadPreset = (preset: ExampleRequestPreset) => {
     setDraftRequest(preset.requestText)
-    setDraftProjectType(preset.projectType)
     toast.info(`Loaded ${preset.languageLabel} example. You can edit it before analysing.`)
   }
 
   const handleAnalyse = async () => {
-    const ok = await analyzeRequest(draftRequest, draftProjectType)
+    const ok = await analyzeRequest(draftRequest, detectProjectType(draftRequest))
     if (ok) {
       const saved = useBriefStore.getState().review?.isSimulated
       toast.success(
@@ -89,34 +75,6 @@ export function InputScreen() {
       <Card className="border border-border bg-card shadow-none ring-0">
         <CardContent className="space-y-5 pt-1">
           <div className="space-y-4">
-            <div className="space-y-1.5 sm:w-64">
-              <label
-                htmlFor="project-type-select"
-                className="block text-sm font-semibold text-foreground"
-              >
-                Project type
-              </label>
-              <Select
-                value={draftProjectType}
-                onValueChange={(value) => setDraftProjectType(value as ProjectType)}
-                disabled={isAnalyzing}
-              >
-                <SelectTrigger
-                  id="project-type-select"
-                  className="h-11 w-full border-border bg-surface-input text-foreground"
-                >
-                  <SelectValue placeholder="Select project type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(PROJECT_TYPE_LABELS) as ProjectType[]).map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {PROJECT_TYPE_LABELS[type]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
             <div className="space-y-1.5">
               <span className="block text-sm font-semibold text-foreground">
                 Try an example

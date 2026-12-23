@@ -6,6 +6,7 @@ import {
   validateAnswers,
 } from '@/lib/answers'
 import { syncDeliverables } from '@/lib/adapters'
+import { detectProjectType } from '@/lib/detectProjectType'
 import { AnalysisFailure, runAnalysis } from '@/lib/runAnalysis'
 import {
   INPUT_ROUTE,
@@ -238,10 +239,12 @@ export const useBriefStore = create<BriefState>((set, get) => ({
     set({ isAnalyzing: true, analysisError: null })
 
     try {
-      const fresh = await runAnalysis(
-        buildCombinedRequest(base, answers),
-        review.projectType
-      )
+      // If the type was unknown, the client's answers may now say what to make.
+      const projectType =
+        review.projectType === 'other'
+          ? detectProjectType(answers.map((a) => a.answer).join('. '))
+          : review.projectType
+      const fresh = await runAnalysis(buildCombinedRequest(base, answers), projectType)
       const merged = mergeAfterAnswers(review, fresh, answers)
       set({
         review: merged,

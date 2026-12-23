@@ -24,6 +24,7 @@ import { QuestionsPanel } from '@/components/QuestionsPanel'
 import { ReadinessBadge } from '@/components/ReadinessBadge'
 import { reviewToProject } from '@/lib/adapters'
 import { buildBrief, makeChecklistRows } from '@/lib/brief'
+import { detectProjectType } from '@/lib/detectProjectType'
 import { useChecklistTicks } from '@/lib/persist'
 import { getPendingQuestions } from '@/lib/questions'
 import { getReadiness } from '@/lib/readiness'
@@ -211,7 +212,7 @@ export function ReviewScreen() {
   }
 
   const handleSaveAndReanalyse = async () => {
-    const ok = await analyzeRequest(requestDraft, review.projectType)
+    const ok = await analyzeRequest(requestDraft, detectProjectType(requestDraft))
     if (ok) {
       toast.success('Request updated and re-analysed.')
     } else {
