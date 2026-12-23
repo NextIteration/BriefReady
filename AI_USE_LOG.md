@@ -1,6 +1,6 @@
 # AI use log (integration branch)
 
-Honest record of how AI tools were used when joining the four members' work. A person ran every command, reviewed the result, and owns the final code.
+Honest record of how AI tools were used when joining the four members' work. Claude wrote the integration code and ran many of the checks itself. The team chose what to build, ran the app and the git steps, and owns the final code.
 
 - The product itself calls Google Gemini through `api/analyze.ts` to read client requests.
 - Claude (Anthropic) was used as a coding assistant on `integration-final` to:
@@ -11,3 +11,4 @@ Honest record of how AI tools were used when joining the four members' work. A p
   - write tests, this README and the deploy notes
 - Checks run after each step: `npm run build`, `npm test`; at the end `npm run lint` (3 old shadcn warnings remain) and a browser test with a mocked AI server.
 - Not tested by the assistant: a real Gemini call and the live Vercel site. The team must test those.
+- On `ui-polish`, Claude designed two layout options and built the one the team chose: collapsible Review sections, new fonts and button colours. It also rewrote the client questions in plain language, in the Gemini prompt and in the saved examples, and made the checklist follow requirement edits. Masking and storage did not change.

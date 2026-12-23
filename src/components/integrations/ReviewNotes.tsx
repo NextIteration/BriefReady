@@ -7,15 +7,22 @@ import type { ProjectReview } from '@/types/brief'
  * and (2) things that changed after the client's answers were added.
  * Renders nothing when there is nothing to show.
  */
-export function ReviewNotes({ review }: { review: ProjectReview }) {
-  const vague = review.vagueTerms ?? []
-  const notes = review.changeNotes ?? []
-  const answers = review.clientAnswers ?? []
+export function ReviewNotes({
+  review,
+  show,
+}: {
+  review: ProjectReview
+  /** 'changes' goes with the requirements, 'questions' with the client questions. */
+  show: 'changes' | 'questions'
+}) {
+  const vague = show === 'questions' ? (review.vagueTerms ?? []) : []
+  const notes = show === 'changes' ? (review.changeNotes ?? []) : []
+  const answers = show === 'questions' ? (review.clientAnswers ?? []) : []
 
   return (
     <>
       {notes.length > 0 && (
-        <Card className="border-amber-300">
+        <div className="rounded-lg bg-status-unclear-bg p-4"><Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <AlertTriangle className="size-4" aria-hidden="true" />
@@ -41,7 +48,7 @@ export function ReviewNotes({ review }: { review: ProjectReview }) {
               ))}
             </ul>
           </CardContent>
-        </Card>
+        </Card></div>
       )}
 
       {vague.length > 0 && (

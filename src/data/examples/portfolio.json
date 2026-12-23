@@ -89,30 +89,30 @@
       {
         "id": "Q-1",
         "itemId": "REQ-5",
-        "text": "By which date do you need the website to be ready?",
-        "why": "A fixed date decides the plan and the price.",
+        "text": "Is there a date you need the website by?",
+        "why": "So we can plan the work and finish on time.",
         "options": [
-          "A specific date",
-          "Before a launch or event",
-          "Within a few weeks"
+          "Yes, for a launch or event",
+          "Yes, within a month",
+          "No fixed date"
         ]
       },
       {
         "id": "Q-2",
         "itemId": "REQ-6",
-        "text": "What budget do you have in mind for the website?",
-        "why": "The budget decides how many features we can build.",
+        "text": "How much would you like to spend on the website?",
+        "why": "So we only suggest things you can afford.",
         "options": [
-          "A fixed amount",
-          "A range",
-          "Not decided yet"
+          "I have an amount in mind",
+          "Please suggest a price",
+          "I want the lowest cost"
         ]
       },
       {
         "id": "Q-3",
         "itemId": "REQ-4",
-        "text": "When you say \"quickly\", how soon do you mean?",
-        "why": "\"Quickly\" can mean days or months.",
+        "text": "You said \"quickly\". How soon do you want it ready?",
+        "why": "\"Quickly\" can mean a few days or a few weeks.",
         "options": [
           "Within 1 week",
           "Within 2-3 weeks",
@@ -122,34 +122,34 @@
       {
         "id": "Q-4",
         "itemId": "REQ-3",
-        "text": "What does \"premium\" look like to you?",
-        "why": "\"Premium\" is a feeling, so we need an example to aim for.",
+        "text": "You said \"premium\". What should it look like?",
+        "why": "So the website feels the way you imagine it.",
         "options": [
-          "Like a website you already like",
-          "Dark and minimal",
-          "Bright and editorial"
+          "Like a website I already love",
+          "Dark colours, few words",
+          "Bright with big photos"
         ]
       },
       {
         "id": "Q-5",
         "itemId": "REQ-7",
-        "text": "Should visitors be able to contact or book you from the website?",
-        "why": "A booking form needs extra work and a place to send the messages.",
+        "text": "How should people contact you from the website?",
+        "why": "So you do not miss new customers.",
         "options": [
-          "Contact details only",
-          "A contact form",
-          "A booking calendar"
+          "Show my phone and email",
+          "They send me a message there",
+          "They pick a date and book me"
         ]
       },
       {
         "id": "Q-6",
         "itemId": "REQ-8",
-        "text": "Who will provide the photos and the text?",
-        "why": "The website cannot be finished without the final photos.",
+        "text": "Who will give the photos and the writing?",
+        "why": "We need these before we can finish.",
         "options": [
-          "You will send them",
-          "We choose from your gallery",
-          "You need help writing the text"
+          "I will send everything",
+          "Please pick from my photos",
+          "I need help with the writing"
         ]
       }
     ],

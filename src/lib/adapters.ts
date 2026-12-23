@@ -199,3 +199,33 @@ export function analysisToReview(
     vagueTerms: result.vagueTerms.map((v) => ({ term: v.term, quote: v.quote })),
   };
 }
+
+/**
+ * After the user edits requirements, keep the checklist in step: rows made from a
+ * requirement follow its title and status, and disappear when it is deleted.
+ * Rows that were not made from a requirement are left alone.
+ */
+export function syncDeliverables(
+  deliverables: DeliverableItem[],
+  before: RequirementItem[],
+  after: RequirementItem[],
+): DeliverableItem[] {
+  const beforeIds = new Set(before.map((r) => `del-${r.id}`));
+  const afterById = new Map(after.map((r) => [`del-${r.id}`, r]));
+
+  return deliverables.flatMap((row): DeliverableItem[] => {
+    const req = afterById.get(row.id);
+    if (!req) return beforeIds.has(row.id) ? [] : [row];
+    if (req.status === "confirmed") {
+      return [{ id: row.id, title: req.title, status: "confirmed" }];
+    }
+    return [
+      {
+        id: row.id,
+        title: req.title,
+        status: "unresolved",
+        note: req.status === "missing" ? "Not mentioned by the client" : "Pending client confirmation",
+      },
+    ];
+  });
+}

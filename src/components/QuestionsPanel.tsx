@@ -123,6 +123,7 @@ function QuestionCard({
             report(value, otherText);
           }}
           aria-label={question.text}
+          className="flex flex-wrap gap-2"
         >
           {choices.map((option, index) => {
             const id = `${groupId}-${index}`;
@@ -130,8 +131,7 @@ function QuestionCard({
             return (
               <div
                 key={id}
-                className="flex items-center gap-3
-                           rounded-lg border p-3"
+                className="flex min-h-11 items-center gap-2.5 rounded-lg border border-input bg-card px-3 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/10"
               >
                 <RadioGroupItem
                   id={id}
@@ -140,7 +140,7 @@ function QuestionCard({
 
                 <label
                   htmlFor={id}
-                  className="flex-1 cursor-pointer text-sm"
+                  className="flex-1 cursor-pointer py-2.5 text-sm"
                 >
                   {option}
                 </label>
@@ -257,16 +257,12 @@ export function QuestionsPanel({
   );
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-6">
 
       <div className="flex flex-wrap items-center
                       justify-between gap-3">
 
         <div>
-          <h2 className="text-xl font-semibold">
-            Ask the client
-          </h2>
-
           <p className="text-sm text-muted-foreground">
             {pending.length} pending questions
             · Critical first
@@ -275,6 +271,7 @@ export function QuestionsPanel({
 
         <Button
           type="button"
+          variant="copy"
           onClick={() => void copyMessage()}
           disabled={pending.length === 0}
         >

@@ -89,30 +89,30 @@
       {
         "id": "Q-1",
         "itemId": "REQ-5",
-        "text": "By which date do you need the website to be ready?",
-        "why": "A fixed date decides the plan and the price.",
+        "text": "Is there a date you need the website by?",
+        "why": "So we can plan the work and finish on time.",
         "options": [
-          "A specific date",
-          "Before a festival or event",
-          "Within a few weeks"
+          "Yes, for a festival or event",
+          "Yes, within a month",
+          "No fixed date"
         ]
       },
       {
         "id": "Q-2",
         "itemId": "REQ-6",
-        "text": "What budget do you have in mind for the website?",
-        "why": "The budget decides how many features we can build.",
+        "text": "How much would you like to spend on the website?",
+        "why": "So we only suggest things you can afford.",
         "options": [
-          "A fixed amount",
-          "A range",
-          "Not decided yet"
+          "I have an amount in mind",
+          "Please suggest a price",
+          "I want the lowest cost"
         ]
       },
       {
         "id": "Q-3",
         "itemId": "REQ-4",
-        "text": "When you say \"fast\", how soon do you mean?",
-        "why": "\"Fast\" can mean days or months.",
+        "text": "You said \"fast\". How soon do you want it ready?",
+        "why": "\"Fast\" can mean a few days or a few weeks.",
         "options": [
           "Within 1 week",
           "Within 2-3 weeks",
@@ -122,23 +122,23 @@
       {
         "id": "Q-4",
         "itemId": "REQ-3",
-        "text": "What does \"simple\" mean for the design?",
-        "why": "\"Simple\" can mean few pages, a plain look, or both.",
+        "text": "You said \"simple\". What would that look like to you?",
+        "why": "So the website looks the way you imagine it.",
         "options": [
-          "One page only",
-          "A few pages with a clean look",
-          "Minimal colours and text"
+          "Everything on one page",
+          "A few pages, clean look",
+          "Very few colours and words"
         ]
       },
       {
         "id": "Q-5",
         "itemId": "REQ-7",
-        "text": "Should customers be able to place orders on the website?",
-        "why": "Online ordering is much more work than showing a menu.",
+        "text": "How should customers order from you?",
+        "why": "Taking orders on the website is more work than showing the menu.",
         "options": [
-          "Only show the menu",
-          "Orders through WhatsApp",
-          "Full online ordering and payment"
+          "Just see the menu and visit",
+          "Message us on WhatsApp",
+          "Order and pay on the website"
         ]
       }
     ],

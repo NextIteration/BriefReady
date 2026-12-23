@@ -29,24 +29,24 @@ export function ProofPackPanel({ review }: { review: ProjectReview }) {
   }
 
   return (
-    <Card className="border border-border bg-card shadow-none ring-0">
+    <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="font-heading text-lg font-normal text-foreground">Proof Pack</CardTitle>
+        <CardTitle className="font-heading text-base font-bold text-foreground">Proof Pack</CardTitle>
         <CardDescription className="text-xs">
           Shows the client where each line came from. {found} of {withQuote.length} quotes were found
           word-for-word in the request.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={handleCopy} className="border-border bg-surface-input">
+        <Button type="button" variant="copy" size="sm" onClick={handleCopy}>
           {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
           {copied ? 'Copied' : 'Copy Proof Pack'}
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="copy"
           size="sm"
-          className="border-border bg-surface-input"
+         
           onClick={() => {
             downloadFile(`${fileSlug(review.originalRequest)}-proof-pack.md`, proofPackToMarkdown(review))
             toast.success('Proof Pack downloaded as a Markdown file.')
@@ -57,15 +57,15 @@ export function ProofPackPanel({ review }: { review: ProjectReview }) {
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="copy"
           size="sm"
-          className="border-border bg-surface-input"
+         
           onClick={() => {
             if (!printAsPdf(title, proofPackToMarkdown(review))) toast.error('Could not open the print dialog.')
           }}
         >
           <Printer className="size-3.5" />
-          Save as PDF
+          Download PDF
         </Button>
       </CardContent>
     </Card>

@@ -61,7 +61,7 @@ export function InputScreen() {
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-heading text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
+          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             New project brief
           </h1>
           {review && (
@@ -87,7 +87,7 @@ export function InputScreen() {
             <div className="space-y-1.5 sm:w-64">
               <label
                 htmlFor="project-type-select"
-                className="block text-xs font-medium tracking-wide text-muted-foreground uppercase"
+                className="block text-sm font-semibold text-foreground"
               >
                 Project type
               </label>
@@ -98,7 +98,7 @@ export function InputScreen() {
               >
                 <SelectTrigger
                   id="project-type-select"
-                  className="h-9 w-full border-border bg-surface-input text-foreground"
+                  className="h-11 w-full border-border bg-surface-input text-foreground"
                 >
                   <SelectValue placeholder="Select project type" />
                 </SelectTrigger>
@@ -113,7 +113,7 @@ export function InputScreen() {
             </div>
 
             <div className="space-y-1.5">
-              <span className="block text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              <span className="block text-sm font-semibold text-foreground">
                 Try an example
               </span>
               <div className="flex flex-wrap gap-2">
@@ -207,7 +207,7 @@ export function InputScreen() {
               size="lg"
               disabled={isAnalyzing || isOverLimit || isEmpty}
               onClick={handleAnalyse}
-              className="h-10 bg-primary px-5 text-primary-foreground hover:bg-primary-hover"
+              className="h-12 bg-primary px-6 text-[15px] font-semibold text-primary-foreground hover:bg-primary-hover"
             >
               {isAnalyzing ? (
                 <>
