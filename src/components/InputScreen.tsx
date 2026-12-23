@@ -1,6 +1,7 @@
-import { AlertCircle, ArrowRight, Loader2, ShieldCheck, Sparkles } from 'lucide-react'
+import { AlertCircle, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { AnalysisProgress } from '@/components/AnalysisProgress'
 import { BackupControls } from '@/components/BackupControls'
 import { BeforeAfterExample } from '@/components/BeforeAfterExample'
 import { RecentProjects } from '@/components/RecentProjects'
@@ -201,6 +202,8 @@ export function InputScreen() {
             </div>
           )}
 
+          <AnalysisProgress active={isAnalyzing} />
+
           <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <ShieldCheck className="size-4 shrink-0 text-status-confirmed-fg" />
@@ -217,10 +220,7 @@ export function InputScreen() {
               className="h-12 bg-primary px-6 text-[15px] font-semibold text-primary-foreground hover:bg-primary-hover"
             >
               {isAnalyzing ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  Analysing request...
-                </>
+                'Analysing request...'
               ) : (
                 <>
                   <Sparkles className="size-4" />
