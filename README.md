@@ -1,5 +1,7 @@
 # BriefReady
 
+**Live app:** https://brief-ready-hacksmiths.vercel.app/
+
 Freelancers get vague client requests ("bro ente bakery-kku oru website venam, simple aayirikkanam"). BriefReady turns one into a checked brief:
 
 - every point is marked **Confirmed**, **Unclear** or **Missing**, with the client's **exact words** as proof
@@ -12,7 +14,7 @@ Freelancers get vague client requests ("bro ente bakery-kku oru website venam, s
 1. Paste a client request (or press an example). The project type is read from the text; if it does not say, the app asks the client.
 2. Press **Analyse Request**.
 3. Review: click a requirement to highlight the client's words. Press **Enable Editing** to change anything.
-4. Answer the questions (pick an option or type your own) and press **Save & Review**. The review updates in one AI call. Anything that changed is flagged.
+4. Type the client's answers under the questions and press **Save & Review**. The review updates in one AI call. Anything that changed is flagged.
 5. Copy the brief, download the PRD (.md), **Download PDF**, tick the checklist, or open the **Proof Pack**.
 6. Your projects stay in this browser. Use **Back up** / **Restore from file** on the first screen to keep a copy.
 
