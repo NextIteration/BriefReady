@@ -26,7 +26,7 @@ export function BriefPanel({ review }: BriefPanelProps) {
     const ok = await copyText(briefToText(brief))
     if (ok) {
       setCopied(true)
-      toast.success('Project brief copied to clipboard.')
+      toast.success('Copied to clipboard')
       setTimeout(() => setCopied(false), 2000)
     } else {
       toast.error('Could not copy the brief. Please check clipboard permissions.')

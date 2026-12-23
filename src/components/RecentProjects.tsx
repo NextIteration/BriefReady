@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { openStoredProject } from '@/lib/persist'
 import { deleteProject, recentProjects, type StoredProject } from '@/lib/storage'
+import { useBriefStore } from '@/store/useBriefStore'
 import { PROJECT_TYPE_LABELS } from '@/types/brief'
 
 function formatDate(iso: string): string {
@@ -34,6 +35,9 @@ export function RecentProjects() {
     if (!deleteTarget) return
     try {
       await deleteProject(deleteTarget.id)
+      if (useBriefStore.getState().review?.id === deleteTarget.id) {
+        useBriefStore.setState({ review: null })
+      }
       toast.success('Project deleted from this browser.')
     } catch {
       toast.error('Could not delete the project.')

@@ -3,12 +3,15 @@ import { FileText, PenLine, WifiOff } from 'lucide-react'
 import { Toaster } from '@/components/ui/sonner'
 import { InputScreen } from '@/components/InputScreen'
 import { ReviewScreen } from '@/components/ReviewScreen'
+import { parseRouteFromSearch } from '@/lib/navigation'
+import { restoreRoute } from '@/lib/persist'
 import { useBriefStore } from '@/store/useBriefStore'
 
 export function App() {
   const {
     activeScreen,
     isOffline,
+    isRestoring,
     review,
     setActiveScreen,
     setOfflineStatus,
@@ -17,12 +20,18 @@ export function App() {
   useEffect(() => {
     const handleOnline = () => setOfflineStatus(false)
     const handleOffline = () => setOfflineStatus(true)
+    const handlePopState = () => {
+      const route = parseRouteFromSearch(window.location.search)
+      void restoreRoute(route, { historyMode: 'none', notifyMissing: true })
+    }
 
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOffline)
+    window.addEventListener('popstate', handlePopState)
     return () => {
       window.removeEventListener('online', handleOnline)
       window.removeEventListener('offline', handleOffline)
+      window.removeEventListener('popstate', handlePopState)
     }
   }, [setOfflineStatus])
 
@@ -89,7 +98,15 @@ export function App() {
       </header>
 
       <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
-        {activeScreen === 'input' ? <InputScreen /> : <ReviewScreen />}
+        {isRestoring ? (
+          <div role="status" className="py-12 text-center text-sm text-muted-foreground">
+            Loading saved review...
+          </div>
+        ) : activeScreen === 'input' ? (
+          <InputScreen />
+        ) : (
+          <ReviewScreen />
+        )}
       </main>
 
       <Toaster theme="light" position="bottom-right" richColors={false} />

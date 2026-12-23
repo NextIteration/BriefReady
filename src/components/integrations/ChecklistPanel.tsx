@@ -45,7 +45,7 @@ export function ChecklistPanel({ deliverables }: ChecklistPanelProps) {
     const ok = await copyText(checklistToText(rows))
     if (ok) {
       setCopied(true)
-      toast.success('Checklist copied to clipboard.')
+      toast.success('Copied to clipboard')
       setTimeout(() => setCopied(false), 2000)
     } else {
       toast.error('Could not copy the checklist. Please check clipboard permissions.')
