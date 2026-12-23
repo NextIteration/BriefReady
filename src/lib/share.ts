@@ -31,10 +31,10 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** Download text as a file. The link is added to the page first so Firefox works too. */
+/** Download text or bytes as a file. The link is added to the page first so Firefox works too. */
 export function downloadFile(
   filename: string,
-  text: string,
+  text: string | Uint8Array<ArrayBuffer>,
   mime = "text/markdown;charset=utf-8",
 ): void {
   const url = URL.createObjectURL(new Blob([text], { type: mime }));

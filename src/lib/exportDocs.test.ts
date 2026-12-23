@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EXAMPLES } from "@/data/examples";
 import { analysisToReview } from "./adapters";
 import { makeBackup, parseBackup } from "./backup";
-import { markdownToHtml, printableHtml, proofPackToMarkdown, proofRows } from "./exportDocs";
+import { proofPackToMarkdown, proofRows } from "./exportDocs";
 import type { StoredProject } from "./storage";
 
 const ex = EXAMPLES[0];
@@ -32,20 +32,6 @@ describe("Proof Pack", () => {
   it("says plainly when the source is a saved example", () => {
     const r = { ...review(), isSimulated: true };
     expect(proofPackToMarkdown(r)).toContain("saved example");
-  });
-});
-
-describe("print HTML", () => {
-  it("escapes HTML so client text cannot inject markup", () => {
-    const html = markdownToHtml("> <script>alert(1)</script>");
-    expect(html).not.toContain("<script>");
-    expect(printableHtml("t", "# <b>x</b>")).not.toContain("<b>x</b>");
-  });
-  it("turns headings, lists and bold into HTML", () => {
-    const html = markdownToHtml("## Title\n\n- **a** b\n1. one");
-    expect(html).toContain("<h2>Title</h2>");
-    expect(html).toContain("<li><strong>a</strong> b</li>");
-    expect(html).toContain("<ol>");
   });
 });
 

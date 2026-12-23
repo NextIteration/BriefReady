@@ -13,7 +13,7 @@ Freelancers get vague client requests ("bro ente bakery-kku oru website venam, s
 2. Press **Analyse Request**.
 3. Review: click a requirement to highlight the client's words. Press **Enable Editing** to change anything.
 4. Answer the questions (pick an option or type your own) and press **Save & Review**. The review updates in one AI call. Anything that changed is flagged.
-5. Copy the brief, download the PRD (.md), **Save as PDF**, tick the checklist, or open the **Proof Pack**.
+5. Copy the brief, download the PRD (.md), **Download PDF**, tick the checklist, or open the **Proof Pack**.
 6. Your projects stay in this browser. Use **Back up** / **Restore from file** on the first screen to keep a copy.
 
 ## Tech
@@ -53,7 +53,7 @@ Without the API (for example plain `npm run dev`, or a busy free-tier AI), the t
 
 - Free-tier AI can be busy (rate limit). Wait a minute and retry.
 - Save & Review adds the answers to the request text and re-analyses it. Matching old and new items uses titles, so a reworded item may not be flagged as a conflict.
-- PDF uses your browser's print dialog ("Save as PDF").
+- PDF pages are saved as images, so text in the PDF cannot be selected. Use the .md download for that.
 - Data lives in one browser. Clearing site data deletes it, so use Back up.
 - Requests are limited to 5,000 characters, including added answers.
 

@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Check, Copy, FileDown, Printer } from 'lucide-react'
+import { Check, Copy, FileDown } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { makeTitle } from '@/lib/adapters'
 import { fileSlug } from '@/lib/brief'
-import { printAsPdf, proofPackToMarkdown, proofRows } from '@/lib/exportDocs'
+import { proofPackToMarkdown, proofRows } from '@/lib/exportDocs'
+import { downloadPdf } from '@/lib/pdf'
 import { copyText, downloadFile } from '@/lib/share'
 import type { ProjectReview } from '@/types/brief'
 
@@ -15,7 +15,6 @@ export function ProofPackPanel({ review }: { review: ProjectReview }) {
   const rows = proofRows(review)
   const withQuote = rows.filter((r) => r.quote)
   const found = withQuote.filter((r) => r.quoteFound).length
-  const title = `Proof Pack: ${makeTitle(review.originalRequest)}`
 
   const handleCopy = async () => {
     const ok = await copyText(proofPackToMarkdown(review))
@@ -61,10 +60,12 @@ export function ProofPackPanel({ review }: { review: ProjectReview }) {
           size="sm"
          
           onClick={() => {
-            if (!printAsPdf(title, proofPackToMarkdown(review))) toast.error('Could not open the print dialog.')
+            const name = `${fileSlug(review.originalRequest)}-proof-pack.pdf`
+            if (downloadPdf(name, proofPackToMarkdown(review))) toast.success('Proof Pack downloaded as a PDF file.')
+            else toast.error('Could not create the PDF. Use Download (.md) instead.')
           }}
         >
-          <Printer className="size-3.5" />
+          <FileDown className="size-3.5" />
           Download PDF
         </Button>
       </CardContent>
