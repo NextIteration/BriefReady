@@ -27,3 +27,6 @@ dist-ssr
 .env.*
 !.env.example
 .vercel
+
+# Raw answers from npm run eval
+eval-results/

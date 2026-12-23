@@ -6,7 +6,6 @@ import {
   Edit3,
   HelpCircle,
   Info,
-  Loader2,
   Quote,
   RotateCcw,
   Save,
@@ -14,6 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { AnalysisProgress } from '@/components/AnalysisProgress'
 import { RequestHighlight } from '@/components/RequestHighlight'
 import { BriefPanel } from '@/components/integrations/BriefPanel'
 import { ChecklistPanel } from '@/components/integrations/ChecklistPanel'
@@ -340,6 +340,9 @@ export function ReviewScreen() {
         </div>
       )}
 
+          {/* Retry from the error banner while the request section is closed */}
+          <AnalysisProgress active={isAnalyzing && isEditingRequest && !openSections.request} />
+
           {/* Original Client Request */}
           <ReviewSection
             title="Original request"
@@ -384,10 +387,7 @@ export function ReviewScreen() {
                         className="bg-primary text-primary-foreground hover:bg-primary-hover"
                       >
                         {isAnalyzing ? (
-                          <>
-                            <Loader2 className="size-3.5 animate-spin" />
-                            Re-analysing...
-                          </>
+                          'Re-analysing...'
                         ) : (
                           <>
                             <RotateCcw className="size-3.5" />
@@ -397,6 +397,7 @@ export function ReviewScreen() {
                       </Button>
                     </div>
                   </div>
+                  <AnalysisProgress active={isAnalyzing && openSections.request} />
                 </div>
               ) : (
                 <>
